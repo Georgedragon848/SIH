@@ -18,6 +18,7 @@ const Index = () => {
   const cursorRef = useRef<HTMLDivElement>(null);
   const globeRef = useRef<HTMLDivElement>(null);
   const phoneCardRef = useRef<HTMLDivElement>(null);
+  const aiCardRef = useRef<HTMLDivElement>(null);
   const sosCardRef = useRef<HTMLDivElement>(null);
   const [selectedScenario, setSelectedScenario] = useState<string | null>(null);
   const [isAssembled, setIsAssembled] = useState(false);
@@ -30,7 +31,6 @@ const Index = () => {
     const uiTl = gsap.timeline();
     uiTl.to(mainContentRef.current, { opacity: 1, duration: 2, ease: 'power2.out' });
     
-    // Animate hero text and globe appearing from the center
     uiTl.from(['.hero-line span', globeRef.current], {
         opacity: 0,
         y: 40,
@@ -44,7 +44,7 @@ const Index = () => {
   useEffect(() => {
     document.body.style.overflow = isAssembled ? '' : 'hidden';
 
-    if (!isAssembled) return; // Don't set up listeners until the app is assembled
+    if (!isAssembled) return;
 
     const lenis = new Lenis();
     function raf(time: number) { lenis.raf(time); requestAnimationFrame(raf); }
@@ -94,46 +94,84 @@ const Index = () => {
     };
     initGlobe();
 
+    const phoneCard = phoneCardRef.current;
     const handlePhoneTilt = (e: MouseEvent) => {
-        if (!phoneCardRef.current) return;
-        const card = phoneCardRef.current;
-        const { left, top, width, height } = card.getBoundingClientRect();
+        if (!phoneCard) return;
+        const { left, top, width, height } = phoneCard.getBoundingClientRect();
         const x = e.clientX - left;
         const y = e.clientY - top;
         const rotateX = gsap.utils.mapRange(0, height, -10, 10)(y);
         const rotateY = gsap.utils.mapRange(0, width, 10, -10)(x);
-        gsap.to(card.querySelector('.phone-frame'), {
+        gsap.to(phoneCard.querySelector('.phone-frame'), {
             rotationX: rotateX, rotationY: rotateY, transformPerspective: 1000, duration: 0.5, ease: 'power2.out',
         });
     };
     const resetPhoneTilt = () => {
-        if (!phoneCardRef.current) return;
-        gsap.to(phoneCardRef.current.querySelector('.phone-frame'), {
+        if (!phoneCard) return;
+        gsap.to(phoneCard.querySelector('.phone-frame'), {
             rotationX: 0, rotationY: 0, duration: 1, ease: 'elastic.out(1, 0.3)',
         });
     };
-    phoneCardRef.current?.addEventListener('mousemove', handlePhoneTilt);
-    phoneCardRef.current?.addEventListener('mouseleave', resetPhoneTilt);
+    phoneCard?.addEventListener('mousemove', handlePhoneTilt);
+    phoneCard?.addEventListener('mouseleave', resetPhoneTilt);
 
-    const handleSosClick = (e: MouseEvent) => {
-        if (!sosCardRef.current) return;
-        const card = sosCardRef.current;
-        const ripple = document.createElement('div');
-        ripple.className = 'absolute rounded-full bg-red-500/50 pointer-events-none';
-        card.appendChild(ripple);
-        const { left, top } = card.getBoundingClientRect();
-        gsap.set(ripple, { left: e.clientX - left, top: e.clientY - top, width: 0, height: 0, xPercent: -50, yPercent: -50 });
-        gsap.to(ripple, {
-            width: card.clientWidth * 2, height: card.clientWidth * 2, opacity: 0, duration: 1, ease: 'power3.out', onComplete: () => ripple.remove(),
+    const aiCard = aiCardRef.current;
+    const handleAiCardMove = (e: MouseEvent) => {
+        if (!aiCard) return;
+        const nodes = Array.from(aiCard.querySelectorAll<SVGCircleElement>('.node'));
+        const { left, top, width, height } = aiCard.getBoundingClientRect();
+        const mouseX = gsap.utils.mapRange(0, width, 0, 100)(e.clientX - left);
+        const mouseY = gsap.utils.mapRange(0, height, 0, 100)(e.clientY - top);
+
+        nodes.forEach(node => {
+            const ox = parseFloat(node.dataset.originalCx!);
+            const oy = parseFloat(node.dataset.originalCy!);
+            const dx = mouseX - ox;
+            const dy = mouseY - oy;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            const maxDist = 30;
+
+            if (dist < maxDist) {
+                const force = gsap.utils.mapRange(0, maxDist, 1, 0)(dist);
+                const moveX = ox - (dx / dist) * force * 5;
+                const moveY = oy - (dy / dist) * force * 5;
+                gsap.to(node, { attr: { cx: moveX, cy: moveY }, scale: 1 + force * 0.5, duration: 0.3, ease: 'power2.out' });
+            } else {
+                gsap.to(node, { attr: { cx: ox, cy: oy }, scale: 1, duration: 0.5, ease: 'elastic.out(1, 0.5)' });
+            }
         });
     };
-    sosCardRef.current?.addEventListener('click', handleSosClick);
+    const handleAiCardLeave = () => {
+        if (!aiCard) return;
+        const nodes = Array.from(aiCard.querySelectorAll<SVGCircleElement>('.node'));
+        nodes.forEach(node => {
+            gsap.to(node, { attr: { cx: node.dataset.originalCx, cy: node.dataset.originalCy }, scale: 1, duration: 1, ease: 'elastic.out(1, 0.3)' });
+        });
+    };
+    aiCard?.addEventListener('mousemove', handleAiCardMove);
+    aiCard?.addEventListener('mouseleave', handleAiCardLeave);
+
+    const sosCard = sosCardRef.current;
+    const handleSosClick = (e: MouseEvent) => {
+        if (!sosCard) return;
+        const ripple = document.createElement('div');
+        ripple.className = 'absolute rounded-full bg-red-500/50 pointer-events-none';
+        sosCard.appendChild(ripple);
+        const { left, top } = sosCard.getBoundingClientRect();
+        gsap.set(ripple, { left: e.clientX - left, top: e.clientY - top, width: 0, height: 0, xPercent: -50, yPercent: -50 });
+        gsap.to(ripple, {
+            width: sosCard.clientWidth * 2, height: sosCard.clientWidth * 2, opacity: 0, duration: 1, ease: 'power3.out', onComplete: () => ripple.remove(),
+        });
+    };
+    sosCard?.addEventListener('click', handleSosClick);
 
     return () => {
       window.removeEventListener('mousemove', handleMouseMove);
-      phoneCardRef.current?.removeEventListener('mousemove', handlePhoneTilt);
-      phoneCardRef.current?.removeEventListener('mouseleave', resetPhoneTilt);
-      sosCardRef.current?.removeEventListener('click', handleSosClick);
+      phoneCard?.removeEventListener('mousemove', handlePhoneTilt);
+      phoneCard?.removeEventListener('mouseleave', resetPhoneTilt);
+      aiCard?.removeEventListener('mousemove', handleAiCardMove);
+      aiCard?.removeEventListener('mouseleave', handleAiCardLeave);
+      sosCard?.removeEventListener('click', handleSosClick);
       ScrollTrigger.getAll().forEach(trigger => trigger.kill());
       if (renderer) renderer.dispose();
       lenis.destroy();
@@ -179,7 +217,7 @@ const Index = () => {
                           <PhoneMockup />
                       </div>
                   </div>
-                  <div className="bento-card p-8 rounded-3xl bg-white/5 backdrop-blur-xl border border-white/10">
+                  <div ref={aiCardRef} className="bento-card p-8 rounded-3xl bg-white/5 backdrop-blur-xl border border-white/10">
                       <BrainCircuit className="w-10 h-10 text-[#23D5AB] mb-4" />
                       <h3 className="text-2xl font-bold mb-2">AI-Powered Detection</h3>
                       <p className="text-gray-400">Real-time monitoring and anomaly detection to identify potential threats before they escalate.</p>
