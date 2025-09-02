@@ -3,6 +3,7 @@ import { gsap } from 'gsap';
 import { X, Bot, FileText, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import DataVisualization from './DataVisualization';
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface CommandCenterProps {
   scenario: string;
@@ -68,40 +69,44 @@ const CommandCenter = ({ scenario, onClose }: CommandCenterProps) => {
 
   return (
     <div ref={containerRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8">
-      <div className="sim-content w-full max-w-4xl rounded-2xl border border-white/10 bg-black/20 p-4 md:p-8 text-white">
-        <div className="flex justify-between items-center">
-          <h2 className="text-xl md:text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#00BFFF] to-[#23D5AB]">
-            Live Simulation: <span className="text-white">{data.title}</span>
-          </h2>
-          <Button variant="ghost" size="icon" onClick={handleClose}>
-            <X className="h-6 w-6" />
-          </Button>
-        </div>
-        <p className="mt-4 text-sm md:text-base text-gray-400">{data.description}</p>
-        <DataVisualization scenario={scenario} />
-        <div className="mt-6 pt-6 border-t border-white/10 grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="md:col-span-2">
-                <h3 className="text-lg font-semibold mb-3">Recommended Actions</h3>
-                <div className="flex flex-wrap gap-3">
-                    {actions.map((action, index) => (
-                        <Button key={index} variant="outline" className="bg-white/5 border-white/20 hover:bg-white/10">
-                            <action.icon className="w-4 h-4 mr-2" />
-                            {action.label}
-                        </Button>
-                    ))}
-                </div>
+      <div className="sim-content w-full max-w-4xl rounded-2xl border border-white/10 bg-black/20 text-white flex flex-col max-h-[90vh]">
+        <ScrollArea className="w-full">
+          <div className="p-4 md:p-8">
+            <div className="flex justify-between items-center">
+              <h2 className="text-xl md:text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#00BFFF] to-[#23D5AB]">
+                Live Simulation: <span className="text-white">{data.title}</span>
+              </h2>
+              <Button variant="ghost" size="icon" onClick={handleClose}>
+                <X className="h-6 w-6" />
+              </Button>
             </div>
-            <div>
-                <h3 className="text-lg font-semibold mb-3">E-FIR Status</h3>
-                <div className="p-3 rounded-lg bg-yellow-500/10 text-yellow-400 flex items-center">
-                    <FileText className="w-5 h-5 mr-3" />
-                    <div>
-                        <p className="font-bold">Drafting...</p>
-                        <p className="text-xs">Auto-generating based on incident data.</p>
+            <p className="mt-4 text-sm md:text-base text-gray-400">{data.description}</p>
+            <DataVisualization scenario={scenario} />
+            <div className="mt-6 pt-6 border-t border-white/10 grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="md:col-span-2">
+                    <h3 className="text-lg font-semibold mb-3">Recommended Actions</h3>
+                    <div className="flex flex-wrap gap-3">
+                        {actions.map((action, index) => (
+                            <Button key={index} variant="outline" className="bg-white/5 border-white/20 hover:bg-white/10">
+                                <action.icon className="w-4 h-4 mr-2" />
+                                {action.label}
+                            </Button>
+                        ))}
+                    </div>
+                </div>
+                <div>
+                    <h3 className="text-lg font-semibold mb-3">E-FIR Status</h3>
+                    <div className="p-3 rounded-lg bg-yellow-500/10 text-yellow-400 flex items-center">
+                        <FileText className="w-5 h-5 mr-3" />
+                        <div>
+                            <p className="font-bold">Drafting...</p>
+                            <p className="text-xs">Auto-generating based on incident data.</p>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
+          </div>
+        </ScrollArea>
       </div>
     </div>
   );
