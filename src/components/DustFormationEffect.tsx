@@ -4,9 +4,10 @@ import { gsap } from 'gsap';
 
 interface DustFormationEffectProps {
   onComplete: () => void;
+  onConvergenceStart: () => void;
 }
 
-const DustFormationEffect: React.FC<DustFormationEffectProps> = ({ onComplete }) => {
+const DustFormationEffect: React.FC<DustFormationEffectProps> = ({ onComplete, onConvergenceStart }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -65,9 +66,14 @@ const DustFormationEffect: React.FC<DustFormationEffectProps> = ({ onComplete })
 
     // Phase 1: Particles form from nothing
     tl.from(material, { opacity: 0, duration: 2, ease: 'power2.inOut' });
-    // Phase 2: Particles swirl and then shoot away
+    // Phase 2: Particles swirl
     tl.to(particles.rotation, { y: Math.PI * 2, duration: 3, ease: 'power2.inOut' }, "-=1.5");
-    tl.to(particles.scale, { x: 10, y: 10, z: 10, duration: 2, ease: 'expo.in' }, "-=1.5");
+    
+    // Add callback right before convergence starts
+    tl.add(() => onConvergenceStart(), "-=1.5");
+
+    // Phase 3: Particles converge and fade
+    tl.to(particles.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 2, ease: 'expo.in' }, "-=1.5");
     tl.to(material, { opacity: 0, duration: 1.5, ease: 'expo.in' }, "<");
 
 
@@ -84,7 +90,7 @@ const DustFormationEffect: React.FC<DustFormationEffectProps> = ({ onComplete })
       window.removeEventListener('resize', handleResize);
       tl.kill();
     };
-  }, [onComplete]);
+  }, [onComplete, onConvergenceStart]);
 
   return <canvas ref={canvasRef} className="fixed top-0 left-0 w-full h-full z-[100]" />;
 };

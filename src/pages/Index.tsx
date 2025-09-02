@@ -23,19 +23,31 @@ const Index = () => {
   const [isAssembled, setIsAssembled] = useState(false);
   const mainContentRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!isAssembled) {
-      document.body.style.overflow = 'hidden';
-      return;
-    }
+  const revealUI = () => {
+    if (!mainContentRef.current) return;
+    gsap.set(mainContentRef.current, { visibility: 'visible' });
 
-    document.body.style.overflow = '';
+    const uiTl = gsap.timeline();
+    uiTl.to(mainContentRef.current, { opacity: 1, duration: 2, ease: 'power2.out' });
+    
+    // Animate hero text and globe appearing from the center
+    uiTl.from(['.hero-line span', globeRef.current], {
+        opacity: 0,
+        y: 40,
+        scale: 0.8,
+        duration: 1.5,
+        stagger: 0.1,
+        ease: 'expo.out'
+    }, "-=1.5");
+  };
+
+  useEffect(() => {
+    document.body.style.overflow = isAssembled ? '' : 'hidden';
+
+    if (!isAssembled) return; // Don't set up listeners until the app is assembled
 
     const lenis = new Lenis();
-    function raf(time: number) {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
-    }
+    function raf(time: number) { lenis.raf(time); requestAnimationFrame(raf); }
     requestAnimationFrame(raf);
 
     const handleMouseMove = (e: MouseEvent) => {
@@ -47,13 +59,6 @@ const Index = () => {
       });
     };
     window.addEventListener('mousemove', handleMouseMove);
-
-    // --- Content Animations ---
-    gsap.from(mainContentRef.current, { opacity: 0, duration: 1.5, ease: 'power2.inOut' });
-
-    const heroTl = gsap.timeline({ delay: 0.5 });
-    heroTl.from('.hero-line span', { y: 100, opacity: 0, stagger: 0.1, duration: 1, ease: 'expo.out' })
-          .from(globeRef.current, { opacity: 0, scale: 0.5, duration: 1.5, ease: 'expo.out' }, "-=1");
 
     gsap.from('.bento-card', {
       scrollTrigger: { trigger: '#bento-grid', start: 'top 80%' },
@@ -132,7 +137,6 @@ const Index = () => {
       ScrollTrigger.getAll().forEach(trigger => trigger.kill());
       if (renderer) renderer.dispose();
       lenis.destroy();
-      document.body.style.overflow = '';
     };
   }, [isAssembled]);
 
@@ -140,9 +144,9 @@ const Index = () => {
     <div ref={mainContainerRef} className="bg-[#0A0A10] text-white font-manrope min-h-screen overflow-x-hidden selection:bg-[#00BFFF] selection:text-black">
       {selectedScenario && <CommandCenter scenario={selectedScenario} onClose={() => setSelectedScenario(null)} />}
       
-      {!isAssembled && <DustFormationEffect onComplete={() => setIsAssembled(true)} />}
+      {!isAssembled && <DustFormationEffect onComplete={() => setIsAssembled(true)} onConvergenceStart={revealUI} />}
 
-      <div ref={mainContentRef} className={isAssembled ? 'visible' : 'invisible'}>
+      <div ref={mainContentRef} style={{ opacity: 0, visibility: 'hidden' }}>
         <div ref={cursorRef} className="fixed top-0 left-0 w-3 h-3 bg-[#00BFFF] rounded-full pointer-events-none z-[9999] -translate-x-1/2 -translate-y-1/2 shadow-[0_0_20px_5px_#00BFFF]"></div>
 
         <div className="absolute top-0 left-0 w-full h-full overflow-hidden z-0">
