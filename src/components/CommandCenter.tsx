@@ -69,7 +69,7 @@ const CommandCenter = ({ scenario, onClose }: CommandCenterProps) => {
 
   return (
     <div ref={containerRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8">
-      <div className="sim-content w-full max-w-4xl rounded-2xl border border-white/10 bg-black/20 text-white flex flex-col max-h-[90vh]">
+      <div className="sim-content w-full max-w-4xl rounded-2xl border border-white/10 bg-black/20 text-white flex flex-col max-h-[90vh] overflow-hidden">
         <ScrollArea className="w-full flex-1">
           <div className="p-4 md:p-8">
             <div className="flex justify-between items-center">
