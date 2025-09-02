@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
-import { X } from 'lucide-react';
+import { X, Bot, FileText, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import DataVisualization from './DataVisualization';
 
@@ -24,9 +24,28 @@ const scenarioData: { [key: string]: { title: string; description: string } } = 
   }
 };
 
+const scenarioActions: { [key: string]: { label: string; icon: React.ElementType }[] } = {
+  trekker: [
+    { label: "Dispatch Drone", icon: Send },
+    { label: "View Health Record", icon: FileText },
+    { label: "Alert Ground Team", icon: Bot },
+  ],
+  biker: [
+    { label: "Send Warning", icon: Send },
+    { label: "Notify Forest Dept.", icon: Bot },
+    { label: "Track Vehicle Path", icon: FileText },
+  ],
+  medical: [
+    { label: "Dispatch Medical Unit", icon: Send },
+    { label: "Access Vitals", icon: FileText },
+    { label: "Notify Next of Kin", icon: Bot },
+  ]
+};
+
 const CommandCenter = ({ scenario, onClose }: CommandCenterProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const data = scenarioData[scenario];
+  const actions = scenarioActions[scenario] || [];
 
   useEffect(() => {
     gsap.fromTo(containerRef.current, 
@@ -60,6 +79,29 @@ const CommandCenter = ({ scenario, onClose }: CommandCenterProps) => {
         </div>
         <p className="mt-4 text-sm md:text-base text-gray-400">{data.description}</p>
         <DataVisualization scenario={scenario} />
+        <div className="mt-6 pt-6 border-t border-white/10 grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="md:col-span-2">
+                <h3 className="text-lg font-semibold mb-3">Recommended Actions</h3>
+                <div className="flex flex-wrap gap-3">
+                    {actions.map((action, index) => (
+                        <Button key={index} variant="outline" className="bg-white/5 border-white/20 hover:bg-white/10">
+                            <action.icon className="w-4 h-4 mr-2" />
+                            {action.label}
+                        </Button>
+                    ))}
+                </div>
+            </div>
+            <div>
+                <h3 className="text-lg font-semibold mb-3">E-FIR Status</h3>
+                <div className="p-3 rounded-lg bg-yellow-500/10 text-yellow-400 flex items-center">
+                    <FileText className="w-5 h-5 mr-3" />
+                    <div>
+                        <p className="font-bold">Drafting...</p>
+                        <p className="text-xs">Auto-generating based on incident data.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
       </div>
     </div>
   );

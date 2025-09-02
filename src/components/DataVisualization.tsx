@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
-import { MapPin, HeartPulse, ShieldCheck } from 'lucide-react';
+import { MapPin, HeartPulse, ShieldCheck, Users } from 'lucide-react';
 
 interface DataVisualizationProps {
   scenario: string;
@@ -25,7 +25,7 @@ const DataVisualization = ({ scenario }: DataVisualizationProps) => {
         ease: 'power3.out',
     }, "-=0.5")
     .to(containerRef.current!.querySelectorAll('.counter'), {
-        textContent: (i, target) => target.dataset.final,
+        textContent: (i, target) => (target as HTMLElement).dataset.final,
         roundProps: "textContent",
         duration: 1.5,
         ease: 'expo.out',
@@ -52,6 +52,11 @@ const DataVisualization = ({ scenario }: DataVisualizationProps) => {
             <div className="progress-bar-inner bg-cyan-400 h-1.5 rounded-full" style={{ transformOrigin: 'left' }}></div>
           </div>
         </div>
+        <div className="data-card p-4 rounded-lg bg-white/5 border border-white/10">
+            <h4 className="text-sm font-semibold text-gray-400 flex items-center"><Users size={16} className="mr-2 text-yellow-500" /> Cluster Monitoring</h4>
+            <p className="text-2xl font-bold mt-2">Nearby: <span className="counter text-yellow-400" data-final="14">0</span> Individuals</p>
+            <p className="text-xs text-gray-500">All within safe parameters.</p>
+        </div>
       </div>
 
       {/* Map Area */}
@@ -61,11 +66,16 @@ const DataVisualization = ({ scenario }: DataVisualizationProps) => {
                 <div key={i} className="border-r border-b border-white/5"></div>
             ))}
         </div>
+        {/* Danger Zone */}
+        <div className="absolute top-1/4 right-1/4 w-1/3 h-1/3 bg-gradient-radial from-red-500/40 to-transparent to-70% animate-pulse"></div>
+        <div className="absolute top-1/4 right-1/4 w-1/3 h-1/3 border-2 border-dashed border-red-500/50 rounded-full"></div>
+        <span className="absolute top-[28%] right-[30%] text-xs text-red-400 font-bold">RESTRICTED</span>
+
         <div className="relative">
             <MapPin className="w-10 h-10 text-cyan-400 z-10" />
             <div className="map-ping absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full bg-cyan-400/50"></div>
         </div>
-        <p className="absolute bottom-4 left-4 text-sm text-gray-400">Last Known Location: 30.3165° N, 78.0322° E</p>
+        <p className="absolute bottom-4 left-4 text-sm text-gray-400">Live Location: 30.3165° N, 78.0322° E</p>
       </div>
     </div>
   );
