@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { X, Bot, FileText, Send, ServerCrash } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import DataVisualization from './DataVisualization';
@@ -49,7 +50,10 @@ const CommandCenter = ({ scenario, onClose }: CommandCenterProps) => {
   const actions = scenarioActions[scenario] || [];
 
   useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+
     const ctx = gsap.context(() => {
+      // --- Opening Animation ---
       const tl = gsap.timeline();
       
       tl.fromTo(containerRef.current, 
@@ -59,19 +63,39 @@ const CommandCenter = ({ scenario, onClose }: CommandCenterProps) => {
 
       tl.from('.sim-content', { 
           opacity: 0, 
-          scale: 0.95,
-          y: 20,
-          duration: 0.6, 
+          scale: 0.9,
+          y: 30,
+          rotationX: -10,
+          duration: 0.7, 
           ease: 'expo.out' 
       }, "-=0.6");
       
-      tl.from('.sim-content-inner > *', {
+      tl.from('.sim-content-inner > *:not(.scroll-anim)', {
           opacity: 0,
           y: 20,
           stagger: 0.1,
           duration: 0.8,
           ease: 'expo.out'
-      }, "-=0.3");
+      }, "-=0.4");
+
+      // --- Scroll Animation ---
+      const scrollViewport = containerRef.current?.querySelector('[data-radix-scroll-area-viewport]');
+      if (scrollViewport) {
+        gsap.utils.toArray<HTMLElement>('.scroll-anim').forEach(el => {
+          gsap.from(el, {
+            opacity: 0,
+            y: 50,
+            duration: 1,
+            ease: 'expo.out',
+            scrollTrigger: {
+              trigger: el,
+              scroller: scrollViewport,
+              start: 'top 90%',
+              toggleActions: 'play none none none',
+            }
+          });
+        });
+      }
 
     }, containerRef);
 
@@ -103,8 +127,12 @@ const CommandCenter = ({ scenario, onClose }: CommandCenterProps) => {
               </Button>
             </div>
             <p className="mt-4 text-sm md:text-base text-gray-400">{data.description}</p>
-            <DataVisualization scenario={scenario} />
-            <div className="mt-6 pt-6 border-t border-white/10 grid grid-cols-1 md:grid-cols-3 gap-6">
+            
+            <div className="scroll-anim">
+              <DataVisualization scenario={scenario} />
+            </div>
+            
+            <div className="scroll-anim mt-6 pt-6 border-t border-white/10 grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className="md:col-span-2">
                     <h3 className="text-lg font-semibold mb-3">Recommended Actions</h3>
                     <div className="flex flex-wrap gap-3">
@@ -127,7 +155,8 @@ const CommandCenter = ({ scenario, onClose }: CommandCenterProps) => {
                     </div>
                 </div>
             </div>
-            <div className="mt-6 pt-6 border-t border-white/10">
+            
+            <div className="scroll-anim mt-6 pt-6 border-t border-white/10">
               <h3 className="text-lg font-semibold mb-3 flex items-center"><ServerCrash size={18} className="mr-2 text-gray-400" /> Live Event Log</h3>
               <div className="p-4 rounded-lg bg-black/40 text-sm font-mono text-gray-400 h-48 border border-white/10">
                 <ScrollArea className="h-full">
