@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
-import { X, Bot, FileText, Send } from 'lucide-react';
+import { X, Bot, FileText, Send, ServerCrash } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import DataVisualization from './DataVisualization';
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -104,6 +104,25 @@ const CommandCenter = ({ scenario, onClose }: CommandCenterProps) => {
                         </div>
                     </div>
                 </div>
+            </div>
+            <div className="mt-6 pt-6 border-t border-white/10">
+              <h3 className="text-lg font-semibold mb-3 flex items-center"><ServerCrash size={18} className="mr-2 text-gray-400" /> Live Event Log</h3>
+              <div className="p-4 rounded-lg bg-black/40 text-sm font-mono text-gray-400 h-48 border border-white/10">
+                <ScrollArea className="h-full">
+                  <p className="text-green-400">[14:28:59] - SOS Beacon Activated. Location: 30.3165° N, 78.0322° E</p>
+                  <p>[14:29:01] - System initiated. Scenario: {data.title}.</p>
+                  <p>[14:29:02] - Fetching Blockchain ID: 1234 5678 9012</p>
+                  <p>[14:29:05] - ID Verified: Aarav Sharma.</p>
+                  <p>[14:29:06] - Accessing medical records...</p>
+                  <p className="text-red-400">[14:29:08] - ALERT: Known allergy to penicillin.</p>
+                  <p>[14:29:10] - Nearest medical unit identified: Unit 7B (2.1km away).</p>
+                  <p>[14:29:12] - Dispatching Unit 7B. ETA: 6 minutes.</p>
+                  <p>[14:29:15] - Notifying next of kin: Priya Sharma.</p>
+                  <p>[14:29:20] - Drone surveillance requested for crowd management.</p>
+                  <p>[14:29:25] - All systems nominal. Monitoring vitals.</p>
+                  <p>[14:29:30] - Vitals update: Heart rate elevated but stable.</p>
+                </ScrollArea>
+              </div>
             </div>
           </div>
         </ScrollArea>
