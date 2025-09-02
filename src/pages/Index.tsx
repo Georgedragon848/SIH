@@ -1,12 +1,12 @@
 import React, { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { cn } from '@/lib/utils';
 import { Shield, BrainCircuit, BellRing } from 'lucide-react';
+import * as THREE from 'three';
+import NeuralNet from '@/components/NeuralNet';
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Placeholder SVG for the Project Suraksha Logo
 const SurakshaLogo = ({ className }: { className?: string }) => (
   <svg className={className} viewBox="0 0 200 40" fill="none" xmlns="http://www.w3.org/2000/svg">
     <text x="10" y="30" fontFamily="Manrope, sans-serif" fontSize="28" fontWeight="800" fill="white">
@@ -15,7 +15,6 @@ const SurakshaLogo = ({ className }: { className?: string }) => (
   </svg>
 );
 
-// Placeholder for a fictional "Throttled Souls" logo
 const ThrottledSoulsLogo = ({ className }: { className?: string }) => (
     <svg className={className} viewBox="0 0 200 40" fill="none" xmlns="http://www.w3.org/2000/svg">
         <text x="15" y="30" fontFamily="Manrope, sans-serif" fontSize="28" fontWeight="800" fill="white" letterSpacing="2">
@@ -24,13 +23,14 @@ const ThrottledSoulsLogo = ({ className }: { className?: string }) => (
     </svg>
 );
 
-
 const Index = () => {
   const mainContainerRef = useRef<HTMLDivElement>(null);
   const cursorRef = useRef<HTMLDivElement>(null);
+  const globeRef = useRef<HTMLDivElement>(null);
+  const phoneCardRef = useRef<HTMLDivElement>(null);
+  const sosCardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // --- Custom Cursor Logic ---
     const handleMouseMove = (e: MouseEvent) => {
       gsap.to(cursorRef.current, {
         x: e.clientX,
@@ -41,11 +41,8 @@ const Index = () => {
     };
     window.addEventListener('mousemove', handleMouseMove);
 
-    // --- Preloader Animation ---
     const preloaderTl = gsap.timeline({
-        onComplete: () => {
-            document.body.style.overflowY = 'auto';
-        }
+        onComplete: () => { document.body.style.overflowY = 'auto'; }
     });
     preloaderTl
       .fromTo('.throttled-logo', { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 1.5, ease: 'expo.out' })
@@ -53,39 +50,93 @@ const Index = () => {
       .fromTo('.suraksha-logo', { opacity: 0, scale: 1.2, filter: 'blur(10px)' }, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 1.5, ease: 'expo.out' })
       .to('#preloader', { yPercent: -100, duration: 1.2, ease: 'expo.inOut' }, "+=1");
 
-    // --- Hero Animation ---
-    const heroTl = gsap.timeline({ delay: preloaderTl.duration() - 1 });
-    heroTl.from('.hero-line span', {
-        y: 100,
-        opacity: 0,
-        stagger: 0.1,
-        duration: 1,
-        ease: 'expo.out',
+    const heroTl = gsap.timeline({ delay: preloaderTl.duration() - 1.5 });
+    heroTl.from('.hero-line span', { y: 100, opacity: 0, stagger: 0.1, duration: 1, ease: 'expo.out' })
+          .from(globeRef.current, { opacity: 0, scale: 0.5, duration: 1.5, ease: 'expo.out' }, "-=1");
+
+    gsap.from('.bento-card', {
+      scrollTrigger: { trigger: '#bento-grid', start: 'top 80%' },
+      opacity: 0, y: 50, scale: 0.95, stagger: 0.15, duration: 1, ease: 'expo.out',
     });
 
-    // --- Bento Grid Animation ---
-    gsap.from('.bento-card', {
-      scrollTrigger: {
-        trigger: '#bento-grid',
-        start: 'top 80%',
-      },
-      opacity: 0,
-      y: 50,
-      scale: 0.95,
-      stagger: 0.15,
-      duration: 1,
-      ease: 'expo.out',
-    });
+    // --- Three.js Globe ---
+    let renderer: THREE.WebGLRenderer;
+    const initGlobe = () => {
+        if (!globeRef.current || globeRef.current.childElementCount > 0) return;
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, globeRef.current.clientWidth / globeRef.current.clientHeight, 0.1, 1000);
+        renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        renderer.setSize(globeRef.current.clientWidth, globeRef.current.clientHeight);
+        globeRef.current.appendChild(renderer.domElement);
+
+        const geometry = new THREE.SphereGeometry(2, 32, 32);
+        const material = new THREE.MeshPhongMaterial({ color: 0xffffff, emissive: 0x23D5AB, wireframe: true, shininess: 100 });
+        const globe = new THREE.Mesh(geometry, material);
+        scene.add(globe);
+        
+        const light = new THREE.DirectionalLight(0x00BFFF, 2);
+        light.position.set(5, 3, 5);
+        scene.add(light);
+
+        camera.position.z = 4;
+
+        const animate = () => {
+            requestAnimationFrame(animate);
+            globe.rotation.y += 0.001;
+            renderer.render(scene, camera);
+        };
+        animate();
+    };
+    initGlobe();
+
+    // --- Bento Card Micro-interactions ---
+    const handlePhoneTilt = (e: MouseEvent) => {
+        if (!phoneCardRef.current) return;
+        const card = phoneCardRef.current;
+        const { left, top, width, height } = card.getBoundingClientRect();
+        const x = e.clientX - left;
+        const y = e.clientY - top;
+        const rotateX = gsap.utils.mapRange(0, height, -10, 10)(y);
+        const rotateY = gsap.utils.mapRange(0, width, 10, -10)(x);
+        gsap.to(card.querySelector('.phone-mockup'), {
+            rotationX: rotateX, rotationY: rotateY, transformPerspective: 1000, duration: 0.5, ease: 'power2.out',
+        });
+    };
+    const resetPhoneTilt = () => {
+        if (!phoneCardRef.current) return;
+        gsap.to(phoneCardRef.current.querySelector('.phone-mockup'), {
+            rotationX: 0, rotationY: 0, duration: 1, ease: 'elastic.out(1, 0.3)',
+        });
+    };
+    phoneCardRef.current?.addEventListener('mousemove', handlePhoneTilt);
+    phoneCardRef.current?.addEventListener('mouseleave', resetPhoneTilt);
+
+    const handleSosClick = (e: MouseEvent) => {
+        if (!sosCardRef.current) return;
+        const card = sosCardRef.current;
+        const ripple = document.createElement('div');
+        ripple.className = 'absolute rounded-full bg-red-500/50 pointer-events-none';
+        card.appendChild(ripple);
+        const { left, top } = card.getBoundingClientRect();
+        gsap.set(ripple, { left: e.clientX - left, top: e.clientY - top, width: 0, height: 0, xPercent: -50, yPercent: -50 });
+        gsap.to(ripple, {
+            width: card.clientWidth * 2, height: card.clientWidth * 2, opacity: 0, duration: 1, ease: 'power3.out', onComplete: () => ripple.remove(),
+        });
+    };
+    sosCardRef.current?.addEventListener('click', handleSosClick);
 
     return () => {
       window.removeEventListener('mousemove', handleMouseMove);
+      phoneCardRef.current?.removeEventListener('mousemove', handlePhoneTilt);
+      phoneCardRef.current?.removeEventListener('mouseleave', resetPhoneTilt);
+      sosCardRef.current?.removeEventListener('click', handleSosClick);
       ScrollTrigger.getAll().forEach(trigger => trigger.kill());
+      if (renderer) renderer.dispose();
     };
   }, []);
 
   return (
     <div ref={mainContainerRef} className="bg-[#0A0A10] text-white font-manrope min-h-screen overflow-x-hidden selection:bg-[#00BFFF] selection:text-black">
-      {/* --- Preloader --- */}
       <div id="preloader" className="fixed inset-0 bg-[#0A0A10] z-[100] flex items-center justify-center">
         <div className="relative w-64 h-16">
             <ThrottledSoulsLogo className="throttled-logo absolute inset-0 w-full h-full opacity-0" />
@@ -93,18 +144,16 @@ const Index = () => {
         </div>
       </div>
 
-      {/* --- Custom Cursor --- */}
       <div ref={cursorRef} className="fixed top-0 left-0 w-3 h-3 bg-[#00BFFF] rounded-full pointer-events-none z-[9999] -translate-x-1/2 -translate-y-1/2 shadow-[0_0_20px_5px_#00BFFF]"></div>
 
-      {/* --- Aurora Background --- */}
       <div className="absolute top-0 left-0 w-full h-full overflow-hidden z-0">
         <div className="absolute -top-1/4 -left-1/4 w-1/2 h-1/2 bg-gradient-radial from-[#00BFFF]/30 to-transparent to-70% animate-[pulse_10s_cubic-bezier(0.4,0,0.6,1)_infinite]"></div>
         <div className="absolute -bottom-1/4 -right-1/4 w-1/2 h-1/2 bg-gradient-radial from-[#23D5AB]/30 to-transparent to-70% animate-[pulse_12s_cubic-bezier(0.4,0,0.6,1)_infinite_0.5s]"></div>
       </div>
 
       <main className="relative z-10 px-6 md:px-12 lg:px-24">
-        {/* --- Hero Section --- */}
-        <section className="min-h-screen flex flex-col items-center justify-center text-center">
+        <section className="min-h-screen flex flex-col items-center justify-center text-center relative">
+          <div ref={globeRef} className="absolute inset-0 z-[-1] opacity-20"></div>
           <h1 className="text-4xl md:text-6xl lg:text-8xl font-extrabold tracking-tighter">
             <div className="hero-line overflow-hidden pb-2"><span className="inline-block">Predictive Safety.</span></div>
             <div className="hero-line overflow-hidden pb-2"><span className="inline-block">Proactive Response.</span></div>
@@ -115,24 +164,23 @@ const Index = () => {
           </p>
         </section>
 
-        {/* --- Bento Grid Features --- */}
         <section id="bento-grid" className="py-20">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="bento-card md:col-span-2 p-8 rounded-3xl bg-white/5 backdrop-blur-xl border border-white/10 flex flex-col justify-between">
+                <div ref={phoneCardRef} className="bento-card md:col-span-2 p-8 rounded-3xl bg-white/5 backdrop-blur-xl border border-white/10 flex flex-col justify-between">
                     <div>
                         <Shield className="w-10 h-10 text-[#00BFFF] mb-4" />
                         <h3 className="text-2xl font-bold mb-2">Blockchain Verified ID</h3>
                         <p className="text-gray-400">Tamper-proof digital identities for every individual, ensuring secure and verifiable information access for authorities.</p>
                     </div>
-                    <div className="mt-8 h-48 bg-black/20 rounded-xl flex items-center justify-center text-gray-500">3D Phone Mockup Area</div>
+                    <div className="phone-mockup mt-8 h-48 bg-black/20 rounded-xl flex items-center justify-center text-gray-500">3D Phone Mockup Area</div>
                 </div>
                 <div className="bento-card p-8 rounded-3xl bg-white/5 backdrop-blur-xl border border-white/10">
                     <BrainCircuit className="w-10 h-10 text-[#23D5AB] mb-4" />
                     <h3 className="text-2xl font-bold mb-2">AI-Powered Detection</h3>
                     <p className="text-gray-400">Real-time monitoring and anomaly detection to identify potential threats before they escalate.</p>
-                    <div className="mt-8 h-48 bg-black/20 rounded-xl flex items-center justify-center text-gray-500">Neural Net Animation</div>
+                    <div className="mt-8 h-48 text-[#23D5AB]"><NeuralNet /></div>
                 </div>
-                <div className="bento-card p-8 rounded-3xl bg-white/5 backdrop-blur-xl border border-white/10 group cursor-pointer">
+                <div ref={sosCardRef} className="bento-card p-8 rounded-3xl bg-white/5 backdrop-blur-xl border border-white/10 group cursor-pointer relative overflow-hidden">
                     <div className="flex justify-between items-start">
                         <div>
                             <BellRing className="w-10 h-10 text-red-500 mb-4 animate-pulse" />
