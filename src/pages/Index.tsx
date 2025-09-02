@@ -23,6 +23,7 @@ const Index = () => {
   const [selectedScenario, setSelectedScenario] = useState<string | null>(null);
   const [isAssembled, setIsAssembled] = useState(false);
   const mainContentRef = useRef<HTMLDivElement>(null);
+  const lenisRef = useRef<Lenis | null>(null);
 
   const revealUI = () => {
     if (!mainContentRef.current) return;
@@ -42,11 +43,22 @@ const Index = () => {
   };
 
   useEffect(() => {
+    if (selectedScenario) {
+        lenisRef.current?.stop();
+        document.body.style.overflow = 'hidden';
+    } else {
+        lenisRef.current?.start();
+        document.body.style.overflow = '';
+    }
+  }, [selectedScenario]);
+
+  useEffect(() => {
     document.body.style.overflow = isAssembled ? '' : 'hidden';
 
     if (!isAssembled) return;
 
     const lenis = new Lenis();
+    lenisRef.current = lenis;
     function raf(time: number) { lenis.raf(time); requestAnimationFrame(raf); }
     requestAnimationFrame(raf);
 
@@ -137,6 +149,7 @@ const Index = () => {
       ScrollTrigger.getAll().forEach(trigger => trigger.kill());
       if (renderer) renderer.dispose();
       lenis.destroy();
+      lenisRef.current = null;
     };
   }, [isAssembled]);
 

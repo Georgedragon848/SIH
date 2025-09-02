@@ -1,233 +1,144 @@
 import React, { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { X, Bot, FileText, Send, ServerCrash } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import DataVisualization from './DataVisualization';
+import { X, MapPin, User, AlertTriangle, Clock, ShieldCheck, Wifi, BatteryFull, Bike, Mountain, Plus } from 'lucide-react';
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { scenarios } from '@/lib/scenarios';
 
 interface CommandCenterProps {
   scenario: string;
   onClose: () => void;
 }
 
-// --- Data remains the same ---
-const scenarioData: { [key: string]: { title: string; description: string } } = {
-  trekker: {
-    title: "Trekker Off-Route",
-    description: "A registered trekker has deviated from the designated trail in a remote, high-altitude area. Their last known coordinates are being tracked, and a drone is being dispatched to establish visual contact."
-  },
-  biker: {
-    title: "Biker Enters Restricted Zone",
-    description: "A vehicle has entered a geo-fenced wildlife sanctuary. Authorities are being alerted, and the vehicle's path is being monitored to prevent potential human-wildlife conflict."
-  },
-  medical: {
-    title: "Medical SOS at Pilgrimage Site",
-    description: "An SOS beacon has been activated at a crowded pilgrimage site, indicating a medical emergency. The individual's blockchain ID is being accessed to retrieve vital health information, and the nearest medical team is being dispatched."
-  }
-};
-
-const scenarioActions: { [key: string]: { label: string; icon: React.ElementType }[] } = {
-  trekker: [
-    { label: "Dispatch Drone", icon: Send },
-    { label: "View Health Record", icon: FileText },
-    { label: "Alert Ground Team", icon: Bot },
-  ],
-  biker: [
-    { label: "Send Warning", icon: Send },
-    { label: "Notify Forest Dept.", icon: Bot },
-    { label: "Track Vehicle Path", icon: FileText },
-  ],
-  medical: [
-    { label: "Dispatch Medical Unit", icon: Send },
-    { label: "Access Vitals", icon: FileText },
-    { label: "Notify Next of Kin", icon: Bot },
-  ]
-};
-
-// --- Text Scramble Utility ---
-const scrambleText = (element: HTMLElement, final_text: string, duration: number) => {
-  let i = 0;
-  const chars = '!<>-_\\/[]{}—=+*^?#________';
-  const tl = gsap.timeline();
-
-  const scramble = () => {
-    const random_text = final_text.split('').map((_, index) => {
-      if (index < i) return final_text[index];
-      return chars[Math.floor(Math.random() * chars.length)];
-    }).join('');
-    element.textContent = random_text;
-    i++;
-  };
-
-  tl.to({}, {
-    duration: duration,
-    onUpdate: scramble,
-    repeat: final_text.length - 1,
-    repeatDelay: 0.03,
-    ease: 'power2.inOut'
-  });
-};
-
-
-const CommandCenter = ({ scenario, onClose }: CommandCenterProps) => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const data = scenarioData[scenario];
-  const actions = scenarioActions[scenario] || [];
+const CommandCenter: React.FC<CommandCenterProps> = ({ scenario, onClose }) => {
+  const backdropRef = useRef<HTMLDivElement>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
+  const data = scenarios[scenario];
 
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
+    const modal = modalRef.current;
+    const backdrop = backdropRef.current;
+    if (!modal || !backdrop) return;
 
-    const ctx = gsap.context(() => {
-      const masterTl = gsap.timeline();
-
-      // --- PHASE 1: BOOT-UP SEQUENCE ---
-      masterTl.fromTo(containerRef.current, 
-        { backdropFilter: 'blur(0px) saturate(1)', backgroundColor: 'rgba(10, 10, 16, 0)' },
-        { backdropFilter: 'blur(16px) saturate(1.5)', backgroundColor: 'rgba(10, 10, 16, 0.8)', duration: 1, ease: 'power2.out' }
-      );
-
-      masterTl.from('.sim-content', { 
-          opacity: 0, 
-          scale: 0.9,
-          filter: 'blur(10px)',
-          duration: 0.8, 
-          ease: 'expo.out' 
-      }, "-=0.8");
-
-      // --- PHASE 2: DATA DECRYPTION ---
-      masterTl.call(() => {
-        const titleEl = document.querySelector('.sim-title');
-        const descEl = document.querySelector('.sim-description');
-        if (titleEl) scrambleText(titleEl as HTMLElement, data.title, 0.8);
-        if (descEl) {
-            gsap.from(descEl, { opacity: 0, y: 10, delay: 1, duration: 0.5 });
-        }
-      }, [], "+=0.2");
-
-      // --- PHASE 3: HOLOGRAPHIC ASSEMBLY (ON SCROLL) ---
-      const scrollViewport = containerRef.current?.querySelector('[data-radix-scroll-area-viewport]');
-      if (scrollViewport) {
-        gsap.utils.toArray<HTMLElement>('.scroll-anim').forEach(el => {
-          gsap.from(el, {
-            opacity: 0,
-            y: 60,
-            rotationX: -15,
-            skewX: -5,
-            transformOrigin: 'top left',
-            duration: 1.2,
-            ease: 'expo.out',
-            scrollTrigger: {
-              trigger: el,
-              scroller: scrollViewport,
-              start: 'top 95%',
-              toggleActions: 'play none none none',
-            }
-          });
-        });
-      }
-
-      // --- PHASE 4: LIVE LOG TYPEWRITER ---
-      const logLines = gsap.utils.toArray<HTMLElement>('.log-line');
-      logLines.forEach(line => {
-        const chars = line.textContent?.split('') || [];
-        line.textContent = ''; // Clear original text
-        chars.forEach(char => {
-            const span = document.createElement('span');
-            span.textContent = char;
-            span.style.opacity = '0';
-            line.appendChild(span);
-        });
-
-        gsap.to(line.children, {
-            opacity: 1,
-            duration: 0.05,
-            stagger: 0.02,
-            ease: 'power1.in',
-            scrollTrigger: {
-                trigger: line,
-                scroller: scrollViewport,
-                start: 'top 98%',
-            }
-        });
-      });
-
-    }, containerRef);
-
-    return () => ctx.revert();
+    gsap.set(modal, { y: 50, opacity: 0 });
+    gsap.to(backdrop, { opacity: 1, duration: 0.3 });
+    gsap.to(modal, { y: 0, opacity: 1, duration: 0.5, ease: 'power3.out', delay: 0.1 });
   }, []);
 
   const handleClose = () => {
-    gsap.to(containerRef.current, { 
-      opacity: 0, 
-      duration: 0.5, 
-      ease: 'expo.in', 
-      onComplete: onClose 
-    });
+    const modal = modalRef.current;
+    const backdrop = backdropRef.current;
+    if (!modal || !backdrop) return;
+
+    gsap.to(modal, { y: 50, opacity: 0, duration: 0.3, ease: 'power2.in', onComplete: onClose });
+    gsap.to(backdrop, { opacity: 0, duration: 0.3 });
   };
 
-  if (!data) return null;
+  const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (e.target === backdropRef.current) {
+      handleClose();
+    }
+  };
+
+  const getIcon = (iconName: string) => {
+    switch (iconName) {
+      case 'Bike': return <Bike className="w-5 h-5" />;
+      case 'Mountain': return <Mountain className="w-5 h-5" />;
+      case 'Plus': return <Plus className="w-5 h-5" />;
+      default: return <AlertTriangle className="w-5 h-5" />;
+    }
+  };
 
   return (
-    <div ref={containerRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8">
-      <div className="sim-content w-full max-w-4xl rounded-2xl border border-white/10 bg-black/20 text-white flex flex-col max-h-[90vh] overflow-hidden [transform-style:preserve-3d]">
+    <div ref={backdropRef} onClick={handleBackdropClick} className="fixed inset-0 bg-black/70 backdrop-blur-sm z-[999] flex items-center justify-center p-4">
+      <div ref={modalRef} className="sim-modal bg-[#0A0A10]/80 border border-white/20 rounded-2xl w-full max-w-4xl h-[90vh] max-h-[800px] flex flex-col overflow-hidden">
+        {/* Header */}
+        <div className="sim-header p-4 md:p-6 border-b border-white/10 flex justify-between items-center flex-shrink-0">
+          <div className="flex items-center gap-4">
+            <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${data.iconColor}`}>
+              {getIcon(data.icon)}
+            </div>
+            <div>
+              <p className="text-sm text-gray-400">Threat Level</p>
+              <p className={`font-bold ${data.threatColor}`}>{data.threatLevel}</p>
+            </div>
+          </div>
+          <button onClick={handleClose} className="text-gray-400 hover:text-white transition-colors p-2 rounded-full bg-white/5 hover:bg-white/10">
+            <X className="w-6 h-6" />
+          </button>
+        </div>
+
+        {/* Content */}
         <ScrollArea className="w-full flex-1 min-h-0">
           <div className="sim-content-inner p-4 md:p-8">
             <div className="flex justify-between items-center">
               <h2 className="text-xl md:text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#00BFFF] to-[#23D5AB]">
                 Live Simulation: <span className="text-white sim-title">{data.title}</span>
               </h2>
-              <Button variant="ghost" size="icon" onClick={handleClose}>
-                <X className="h-6 w-6" />
-              </Button>
             </div>
-            <p className="mt-4 text-sm md:text-base text-gray-400 sim-description">{data.description}</p>
-            
-            <div className="scroll-anim mt-4">
-              <DataVisualization scenario={scenario} />
-            </div>
-            
-            <div className="scroll-anim mt-6 pt-6 border-t border-white/10 grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="md:col-span-2">
-                    <h3 className="text-lg font-semibold mb-3">Recommended Actions</h3>
-                    <div className="flex flex-wrap gap-3">
-                        {actions.map((action, index) => (
-                            <Button key={index} variant="outline" className="bg-white/5 border-white/20 hover:bg-white/10">
-                                <action.icon className="w-4 h-4 mr-2" />
-                                {action.label}
-                            </Button>
-                        ))}
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+              {/* Left Column: Map & Vitals */}
+              <div className="md:col-span-2 space-y-6">
+                {/* Map */}
+                <div className="bg-white/5 rounded-lg p-4 border border-white/10">
+                  <h3 className="font-bold mb-3 text-gray-300">Real-Time Geolocation</h3>
+                  <div className="aspect-video bg-black rounded flex items-center justify-center relative overflow-hidden">
+                    <img src="/map-placeholder.png" alt="Map of Uttarakhand" className="w-full h-full object-cover opacity-20" />
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="map-ping w-4 h-4 bg-red-500 rounded-full animate-ping"></div>
+                      <MapPin className="absolute text-red-500 w-8 h-8" />
                     </div>
+                    <p className="absolute bottom-2 left-2 text-xs bg-black/50 px-2 py-1 rounded">{data.location}</p>
+                  </div>
                 </div>
-                <div>
-                    <h3 className="text-lg font-semibold mb-3">E-FIR Status</h3>
-                    <div className="p-3 rounded-lg bg-yellow-500/10 text-yellow-400 flex items-center">
-                        <FileText className="w-5 h-5 mr-3" />
-                        <div>
-                            <p className="font-bold">Drafting...</p>
-                            <p className="text-xs">Auto-generating based on incident data.</p>
+
+                {/* Vitals */}
+                <div className="bg-white/5 rounded-lg p-4 border border-white/10">
+                  <h3 className="font-bold mb-4 text-gray-300">Citizen Vitals</h3>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                    <div className="vitals-card">
+                      <User className="mx-auto mb-1 text-[#00BFFF]" />
+                      <p className="text-xs text-gray-400">Identity</p>
+                      <p className="font-semibold text-sm">{data.person.name}</p>
+                    </div>
+                    <div className="vitals-card">
+                      <ShieldCheck className="mx-auto mb-1 text-[#23D5AB]" />
+                      <p className="text-xs text-gray-400">Status</p>
+                      <p className="font-semibold text-sm">{data.person.status}</p>
+                    </div>
+                    <div className="vitals-card">
+                      <Wifi className="mx-auto mb-1 text-gray-300" />
+                      <p className="text-xs text-gray-400">Connectivity</p>
+                      <p className="font-semibold text-sm">92%</p>
+                    </div>
+                    <div className="vitals-card">
+                      <BatteryFull className="mx-auto mb-1 text-gray-300" />
+                      <p className="text-xs text-gray-400">Device Battery</p>
+                      <p className="font-semibold text-sm">78%</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Column: Timeline */}
+              <div className="bg-white/5 rounded-lg p-4 border border-white/10">
+                <h3 className="font-bold mb-4 text-gray-300">Event Timeline</h3>
+                <ul className="space-y-4">
+                  {data.timeline.map((item, index) => (
+                    <li key={index} className="flex gap-3">
+                      <div className="flex flex-col items-center">
+                        <div className="w-6 h-6 bg-cyan-500/20 rounded-full flex items-center justify-center">
+                          <Clock className="w-3 h-3 text-cyan-400" />
                         </div>
-                    </div>
-                </div>
-            </div>
-            
-            <div className="scroll-anim mt-6 pt-6 border-t border-white/10">
-              <h3 className="text-lg font-semibold mb-3 flex items-center"><ServerCrash size={18} className="mr-2 text-gray-400" /> Live Event Log</h3>
-              <div className="p-4 rounded-lg bg-black/40 text-sm font-mono text-gray-400 h-48 border border-white/10">
-                <ScrollArea className="h-full">
-                  <p className="log-line text-green-400">[14:28:59] - SOS Beacon Activated. Location: 30.3165° N, 78.0322° E</p>
-                  <p className="log-line">[14:29:01] - System initiated. Scenario: {data.title}.</p>
-                  <p className="log-line">[14:29:02] - Fetching Blockchain ID: 1234 5678 9012</p>
-                  <p className="log-line">[14:29:05] - ID Verified: Aarav Sharma.</p>
-                  <p className="log-line">[14:29:06] - Accessing medical records...</p>
-                  <p className="log-line text-red-400">[14:29:08] - ALERT: Known allergy to penicillin.</p>
-                  <p className="log-line">[14:29:10] - Nearest medical unit identified: Unit 7B (2.1km away).</p>
-                  <p className="log-line">[14:29:12] - Dispatching Unit 7B. ETA: 6 minutes.</p>
-                  <p className="log-line">[14:29:15] - Notifying next of kin: Priya Sharma.</p>
-                  <p className="log-line">[14:29:20] - Drone surveillance requested for crowd management.</p>
-                  <p className="log-line">[14:29:25] - All systems nominal. Monitoring vitals.</p>
-                  <p className="log-line">[14:29:30] - Vitals update: Heart rate elevated but stable.</p>
-                </ScrollArea>
+                        {index < data.timeline.length - 1 && <div className="w-px flex-grow bg-white/10"></div>}
+                      </div>
+                      <div>
+                        <p className="font-semibold text-sm">{item.action}</p>
+                        <p className="text-xs text-gray-400">{item.timestamp}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
           </div>
