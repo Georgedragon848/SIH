@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import DataVisualization from './DataVisualization';
 
 interface CommandCenterProps {
   scenario: string;
@@ -47,20 +48,18 @@ const CommandCenter = ({ scenario, onClose }: CommandCenterProps) => {
   if (!data) return null;
 
   return (
-    <div ref={containerRef} className="fixed inset-0 z-50 flex items-center justify-center p-8">
-      <div className="sim-content w-full max-w-4xl rounded-2xl border border-white/10 bg-black/20 p-8 text-white">
+    <div ref={containerRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8">
+      <div className="sim-content w-full max-w-4xl rounded-2xl border border-white/10 bg-black/20 p-4 md:p-8 text-white">
         <div className="flex justify-between items-center">
-          <h2 className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#00BFFF] to-[#23D5AB]">
+          <h2 className="text-xl md:text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#00BFFF] to-[#23D5AB]">
             Live Simulation: <span className="text-white">{data.title}</span>
           </h2>
           <Button variant="ghost" size="icon" onClick={handleClose}>
             <X className="h-6 w-6" />
           </Button>
         </div>
-        <p className="mt-4 text-gray-400">{data.description}</p>
-        <div className="mt-8 h-64 rounded-lg border border-dashed border-white/20 flex items-center justify-center text-gray-500">
-          [ Animated Data Visualizations and Live Map Area ]
-        </div>
+        <p className="mt-4 text-sm md:text-base text-gray-400">{data.description}</p>
+        <DataVisualization scenario={scenario} />
       </div>
     </div>
   );

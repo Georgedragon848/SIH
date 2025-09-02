@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import Lenis from '@studio-freight/lenis';
 import NeuralNet from '@/components/NeuralNet';
 import CommandCenter from '@/components/CommandCenter';
+import PhoneMockup from '@/components/PhoneMockup';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 
@@ -36,7 +37,6 @@ const Index = () => {
   const [selectedScenario, setSelectedScenario] = useState<string | null>(null);
 
   useEffect(() => {
-    // --- Smooth Scroll ---
     const lenis = new Lenis();
     function raf(time: number) {
       lenis.raf(time);
@@ -109,13 +109,13 @@ const Index = () => {
         const y = e.clientY - top;
         const rotateX = gsap.utils.mapRange(0, height, -10, 10)(y);
         const rotateY = gsap.utils.mapRange(0, width, 10, -10)(x);
-        gsap.to(card.querySelector('.phone-mockup'), {
+        gsap.to(card.querySelector('.phone-frame'), {
             rotationX: rotateX, rotationY: rotateY, transformPerspective: 1000, duration: 0.5, ease: 'power2.out',
         });
     };
     const resetPhoneTilt = () => {
         if (!phoneCardRef.current) return;
-        gsap.to(phoneCardRef.current.querySelector('.phone-mockup'), {
+        gsap.to(phoneCardRef.current.querySelector('.phone-frame'), {
             rotationX: 0, rotationY: 0, duration: 1, ease: 'elastic.out(1, 0.3)',
         });
     };
@@ -186,7 +186,9 @@ const Index = () => {
                         <h3 className="text-2xl font-bold mb-2">Blockchain Verified ID</h3>
                         <p className="text-gray-400">Tamper-proof digital identities for every individual, ensuring secure and verifiable information access for authorities.</p>
                     </div>
-                    <div className="phone-mockup mt-8 h-48 bg-black/20 rounded-xl flex items-center justify-center text-gray-500">3D Phone Mockup Area</div>
+                    <div className="mt-8 flex-grow flex items-center justify-center">
+                        <PhoneMockup />
+                    </div>
                 </div>
                 <div className="bento-card p-8 rounded-3xl bg-white/5 backdrop-blur-xl border border-white/10">
                     <BrainCircuit className="w-10 h-10 text-[#23D5AB] mb-4" />
