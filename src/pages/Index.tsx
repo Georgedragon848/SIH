@@ -115,42 +115,6 @@ const Index = () => {
     phoneCard?.addEventListener('mousemove', handlePhoneTilt);
     phoneCard?.addEventListener('mouseleave', resetPhoneTilt);
 
-    const aiCard = aiCardRef.current;
-    const handleAiCardMove = (e: MouseEvent) => {
-        if (!aiCard) return;
-        const nodes = Array.from(aiCard.querySelectorAll<SVGCircleElement>('.node'));
-        const { left, top, width, height } = aiCard.getBoundingClientRect();
-        const mouseX = gsap.utils.mapRange(0, width, 0, 100)(e.clientX - left);
-        const mouseY = gsap.utils.mapRange(0, height, 0, 100)(e.clientY - top);
-
-        nodes.forEach(node => {
-            const ox = parseFloat(node.dataset.originalCx!);
-            const oy = parseFloat(node.dataset.originalCy!);
-            const dx = mouseX - ox;
-            const dy = mouseY - oy;
-            const dist = Math.sqrt(dx * dx + dy * dy);
-            const maxDist = 30;
-
-            if (dist < maxDist) {
-                const force = gsap.utils.mapRange(0, maxDist, 1, 0)(dist);
-                const moveX = ox - (dx / dist) * force * 5;
-                const moveY = oy - (dy / dist) * force * 5;
-                gsap.to(node, { attr: { cx: moveX, cy: moveY }, scale: 1 + force * 0.5, duration: 0.3, ease: 'power2.out' });
-            } else {
-                gsap.to(node, { attr: { cx: ox, cy: oy }, scale: 1, duration: 0.5, ease: 'elastic.out(1, 0.5)' });
-            }
-        });
-    };
-    const handleAiCardLeave = () => {
-        if (!aiCard) return;
-        const nodes = Array.from(aiCard.querySelectorAll<SVGCircleElement>('.node'));
-        nodes.forEach(node => {
-            gsap.to(node, { attr: { cx: node.dataset.originalCx, cy: node.dataset.originalCy }, scale: 1, duration: 1, ease: 'elastic.out(1, 0.3)' });
-        });
-    };
-    aiCard?.addEventListener('mousemove', handleAiCardMove);
-    aiCard?.addEventListener('mouseleave', handleAiCardLeave);
-
     const sosCard = sosCardRef.current;
     const handleSosClick = (e: MouseEvent) => {
         if (!sosCard) return;
@@ -169,8 +133,6 @@ const Index = () => {
       window.removeEventListener('mousemove', handleMouseMove);
       phoneCard?.removeEventListener('mousemove', handlePhoneTilt);
       phoneCard?.removeEventListener('mouseleave', resetPhoneTilt);
-      aiCard?.removeEventListener('mousemove', handleAiCardMove);
-      aiCard?.removeEventListener('mouseleave', handleAiCardLeave);
       sosCard?.removeEventListener('click', handleSosClick);
       ScrollTrigger.getAll().forEach(trigger => trigger.kill());
       if (renderer) renderer.dispose();
