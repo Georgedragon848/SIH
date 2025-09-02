@@ -1,9 +1,13 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Shield, BrainCircuit, BellRing } from 'lucide-react';
 import * as THREE from 'three';
+import Lenis from '@studio-freight/lenis';
 import NeuralNet from '@/components/NeuralNet';
+import CommandCenter from '@/components/CommandCenter';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -29,8 +33,17 @@ const Index = () => {
   const globeRef = useRef<HTMLDivElement>(null);
   const phoneCardRef = useRef<HTMLDivElement>(null);
   const sosCardRef = useRef<HTMLDivElement>(null);
+  const [selectedScenario, setSelectedScenario] = useState<string | null>(null);
 
   useEffect(() => {
+    // --- Smooth Scroll ---
+    const lenis = new Lenis();
+    function raf(time: number) {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    }
+    requestAnimationFrame(raf);
+
     const handleMouseMove = (e: MouseEvent) => {
       gsap.to(cursorRef.current, {
         x: e.clientX,
@@ -59,7 +72,6 @@ const Index = () => {
       opacity: 0, y: 50, scale: 0.95, stagger: 0.15, duration: 1, ease: 'expo.out',
     });
 
-    // --- Three.js Globe ---
     let renderer: THREE.WebGLRenderer;
     const initGlobe = () => {
         if (!globeRef.current || globeRef.current.childElementCount > 0) return;
@@ -89,7 +101,6 @@ const Index = () => {
     };
     initGlobe();
 
-    // --- Bento Card Micro-interactions ---
     const handlePhoneTilt = (e: MouseEvent) => {
         if (!phoneCardRef.current) return;
         const card = phoneCardRef.current;
@@ -132,11 +143,14 @@ const Index = () => {
       sosCardRef.current?.removeEventListener('click', handleSosClick);
       ScrollTrigger.getAll().forEach(trigger => trigger.kill());
       if (renderer) renderer.dispose();
+      lenis.destroy();
     };
   }, []);
 
   return (
     <div ref={mainContainerRef} className="bg-[#0A0A10] text-white font-manrope min-h-screen overflow-x-hidden selection:bg-[#00BFFF] selection:text-black">
+      {selectedScenario && <CommandCenter scenario={selectedScenario} onClose={() => setSelectedScenario(null)} />}
+      
       <div id="preloader" className="fixed inset-0 bg-[#0A0A10] z-[100] flex items-center justify-center">
         <div className="relative w-64 h-16">
             <ThrottledSoulsLogo className="throttled-logo absolute inset-0 w-full h-full opacity-0" />
@@ -195,7 +209,18 @@ const Index = () => {
                  <div className="bento-card md:col-span-2 p-8 rounded-3xl bg-white/5 backdrop-blur-xl border border-white/10">
                     <h3 className="text-2xl font-bold mb-2">Command Center Simulation</h3>
                     <p className="text-gray-400">Experience the core of Project Suraksha. Select a scenario to see how our system responds to threats in real-time.</p>
-                    <div className="mt-4 h-24 bg-black/20 rounded-xl flex items-center justify-center text-gray-500">Interactive Dropdown Area</div>
+                    <div className="mt-8">
+                      <Select onValueChange={(value) => setSelectedScenario(value)}>
+                        <SelectTrigger className="w-full bg-black/20 border-white/20 ring-offset-black focus:ring-cyan-500">
+                          <SelectValue placeholder="Select a Scenario..." />
+                        </SelectTrigger>
+                        <SelectContent className="bg-black/80 backdrop-blur-lg border-white/20 text-white">
+                          <SelectItem value="trekker">Trekker Off-Route</SelectItem>
+                          <SelectItem value="biker">Biker Enters Restricted Zone</SelectItem>
+                          <SelectItem value="medical">Medical SOS at Pilgrimage Site</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
                 </div>
             </div>
         </section>
