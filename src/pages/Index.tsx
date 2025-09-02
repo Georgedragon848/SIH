@@ -78,31 +78,99 @@ const Index = () => {
     });
 
     let renderer: THREE.WebGLRenderer;
+    let globeMouseMoveHandler: (event: MouseEvent) => void;
+    let resizeHandler: () => void;
+
     const initGlobe = () => {
         if (!globeRef.current || globeRef.current.childElementCount > 0) return;
+        const container = globeRef.current;
         const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(75, globeRef.current.clientWidth / globeRef.current.clientHeight, 0.1, 1000);
+        const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+        camera.position.z = 5;
+
         renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-        renderer.setSize(globeRef.current.clientWidth, globeRef.current.clientHeight);
-        globeRef.current.appendChild(renderer.domElement);
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        container.appendChild(renderer.domElement);
 
-        const geometry = new THREE.SphereGeometry(2, 32, 32);
-        const material = new THREE.MeshPhongMaterial({ color: 0xffffff, emissive: 0x23D5AB, wireframe: true, shininess: 100 });
-        const globe = new THREE.Mesh(geometry, material);
-        scene.add(globe);
-        
-        const light = new THREE.DirectionalLight(0x00BFFF, 2);
-        light.position.set(5, 3, 5);
-        scene.add(light);
+        // Particle Globe
+        const particleCount = 10000;
+        const positions = new Float32Array(particleCount * 3);
+        const globeRadius = 2.2;
+        for (let i = 0; i < particleCount; i++) {
+            const phi = Math.acos(-1 + (2 * i) / particleCount);
+            const theta = Math.sqrt(particleCount * Math.PI) * phi;
+            positions[i * 3] = globeRadius * Math.cos(theta) * Math.sin(phi);
+            positions[i * 3 + 1] = globeRadius * Math.sin(theta) * Math.sin(phi);
+            positions[i * 3 + 2] = globeRadius * Math.cos(phi);
+        }
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        const material = new THREE.PointsMaterial({
+            size: 0.015,
+            color: 0x00BFFF,
+            blending: THREE.AdditiveBlending,
+            transparent: true,
+            opacity: 0.8,
+        });
+        const particleGlobe = new THREE.Points(geometry, material);
+        scene.add(particleGlobe);
 
-        camera.position.z = 4;
+        // Atmosphere
+        const atmosphereGeometry = new THREE.SphereGeometry(globeRadius + 0.3, 32, 32);
+        const atmosphereMaterial = new THREE.ShaderMaterial({
+            vertexShader: `
+                varying vec3 vNormal;
+                void main() {
+                    vNormal = normalize(normalMatrix * normal);
+                    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+                }
+            `,
+            fragmentShader: `
+                varying vec3 vNormal;
+                void main() {
+                    float intensity = pow(0.6 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 2.0);
+                    gl_FragColor = vec4(0.0, 0.749, 1.0, 1.0) * intensity * 0.5;
+                }
+            `,
+            blending: THREE.AdditiveBlending,
+            side: THREE.BackSide,
+            transparent: true,
+        });
+        const atmosphere = new THREE.Mesh(atmosphereGeometry, atmosphereMaterial);
+        scene.add(atmosphere);
+
+        const mouse = { x: 0, y: 0 };
+        globeMouseMoveHandler = (event: MouseEvent) => {
+            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+        };
+        window.addEventListener('mousemove', globeMouseMoveHandler);
 
         const animate = () => {
             requestAnimationFrame(animate);
-            globe.rotation.y += 0.001;
+            gsap.to(particleGlobe.rotation, {
+                y: mouse.x * 0.5,
+                x: -mouse.y * 0.3,
+                duration: 2,
+                ease: 'power3.out'
+            });
+            gsap.to(atmosphere.rotation, {
+                y: mouse.x * 0.5,
+                x: -mouse.y * 0.3,
+                duration: 2,
+                ease: 'power3.out'
+            });
             renderer.render(scene, camera);
         };
         animate();
+
+        resizeHandler = () => {
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        };
+        window.addEventListener('resize', resizeHandler);
     };
     initGlobe();
 
@@ -143,6 +211,8 @@ const Index = () => {
 
     return () => {
       window.removeEventListener('mousemove', handleMouseMove);
+      if (globeMouseMoveHandler) window.removeEventListener('mousemove', globeMouseMoveHandler);
+      if (resizeHandler) window.removeEventListener('resize', resizeHandler);
       phoneCard?.removeEventListener('mousemove', handlePhoneTilt);
       phoneCard?.removeEventListener('mouseleave', resetPhoneTilt);
       sosCard?.removeEventListener('click', handleSosClick);
