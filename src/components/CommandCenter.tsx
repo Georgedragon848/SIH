@@ -11,6 +11,7 @@ interface CommandCenterProps {
   onClose: () => void;
 }
 
+// --- Data remains the same ---
 const scenarioData: { [key: string]: { title: string; description: string } } = {
   trekker: {
     title: "Trekker Off-Route",
@@ -44,6 +45,31 @@ const scenarioActions: { [key: string]: { label: string; icon: React.ElementType
   ]
 };
 
+// --- Text Scramble Utility ---
+const scrambleText = (element: HTMLElement, final_text: string, duration: number) => {
+  let i = 0;
+  const chars = '!<>-_\\/[]{}—=+*^?#________';
+  const tl = gsap.timeline();
+
+  const scramble = () => {
+    const random_text = final_text.split('').map((_, index) => {
+      if (index < i) return final_text[index];
+      return chars[Math.floor(Math.random() * chars.length)];
+    }).join('');
+    element.textContent = random_text;
+    i++;
+  };
+
+  tl.to({}, {
+    duration: duration,
+    onUpdate: scramble,
+    repeat: final_text.length - 1,
+    repeatDelay: 0.03,
+    ease: 'power2.inOut'
+  });
+};
+
+
 const CommandCenter = ({ scenario, onClose }: CommandCenterProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const data = scenarioData[scenario];
@@ -53,49 +79,78 @@ const CommandCenter = ({ scenario, onClose }: CommandCenterProps) => {
     gsap.registerPlugin(ScrollTrigger);
 
     const ctx = gsap.context(() => {
-      // --- Opening Animation ---
-      const tl = gsap.timeline();
-      
-      tl.fromTo(containerRef.current, 
-        { backdropFilter: 'blur(0px)', backgroundColor: 'rgba(10, 10, 16, 0)' },
-        { backdropFilter: 'blur(16px)', backgroundColor: 'rgba(10, 10, 16, 0.8)', duration: 0.8, ease: 'power2.out' }
+      const masterTl = gsap.timeline();
+
+      // --- PHASE 1: BOOT-UP SEQUENCE ---
+      masterTl.fromTo(containerRef.current, 
+        { backdropFilter: 'blur(0px) saturate(1)', backgroundColor: 'rgba(10, 10, 16, 0)' },
+        { backdropFilter: 'blur(16px) saturate(1.5)', backgroundColor: 'rgba(10, 10, 16, 0.8)', duration: 1, ease: 'power2.out' }
       );
 
-      tl.from('.sim-content', { 
+      masterTl.from('.sim-content', { 
           opacity: 0, 
           scale: 0.9,
-          y: 30,
-          rotationX: -10,
-          duration: 0.7, 
+          filter: 'blur(10px)',
+          duration: 0.8, 
           ease: 'expo.out' 
-      }, "-=0.6");
-      
-      tl.from('.sim-content-inner > *:not(.scroll-anim)', {
-          opacity: 0,
-          y: 20,
-          stagger: 0.1,
-          duration: 0.8,
-          ease: 'expo.out'
-      }, "-=0.4");
+      }, "-=0.8");
 
-      // --- Scroll Animation ---
+      // --- PHASE 2: DATA DECRYPTION ---
+      masterTl.call(() => {
+        const titleEl = document.querySelector('.sim-title');
+        const descEl = document.querySelector('.sim-description');
+        if (titleEl) scrambleText(titleEl as HTMLElement, data.title, 0.8);
+        if (descEl) {
+            gsap.from(descEl, { opacity: 0, y: 10, delay: 1, duration: 0.5 });
+        }
+      }, [], "+=0.2");
+
+      // --- PHASE 3: HOLOGRAPHIC ASSEMBLY (ON SCROLL) ---
       const scrollViewport = containerRef.current?.querySelector('[data-radix-scroll-area-viewport]');
       if (scrollViewport) {
         gsap.utils.toArray<HTMLElement>('.scroll-anim').forEach(el => {
           gsap.from(el, {
             opacity: 0,
-            y: 50,
-            duration: 1,
+            y: 60,
+            rotationX: -15,
+            skewX: -5,
+            transformOrigin: 'top left',
+            duration: 1.2,
             ease: 'expo.out',
             scrollTrigger: {
               trigger: el,
               scroller: scrollViewport,
-              start: 'top 90%',
+              start: 'top 95%',
               toggleActions: 'play none none none',
             }
           });
         });
       }
+
+      // --- PHASE 4: LIVE LOG TYPEWRITER ---
+      const logLines = gsap.utils.toArray<HTMLElement>('.log-line');
+      logLines.forEach(line => {
+        const chars = line.textContent?.split('') || [];
+        line.textContent = ''; // Clear original text
+        chars.forEach(char => {
+            const span = document.createElement('span');
+            span.textContent = char;
+            span.style.opacity = '0';
+            line.appendChild(span);
+        });
+
+        gsap.to(line.children, {
+            opacity: 1,
+            duration: 0.05,
+            stagger: 0.02,
+            ease: 'power1.in',
+            scrollTrigger: {
+                trigger: line,
+                scroller: scrollViewport,
+                start: 'top 98%',
+            }
+        });
+      });
 
     }, containerRef);
 
@@ -115,20 +170,20 @@ const CommandCenter = ({ scenario, onClose }: CommandCenterProps) => {
 
   return (
     <div ref={containerRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8">
-      <div className="sim-content w-full max-w-4xl rounded-2xl border border-white/10 bg-black/20 text-white flex flex-col max-h-[90vh] overflow-hidden">
+      <div className="sim-content w-full max-w-4xl rounded-2xl border border-white/10 bg-black/20 text-white flex flex-col max-h-[90vh] overflow-hidden [transform-style:preserve-3d]">
         <ScrollArea className="w-full flex-1 min-h-0">
           <div className="sim-content-inner p-4 md:p-8">
             <div className="flex justify-between items-center">
               <h2 className="text-xl md:text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#00BFFF] to-[#23D5AB]">
-                Live Simulation: <span className="text-white">{data.title}</span>
+                Live Simulation: <span className="text-white sim-title">{data.title}</span>
               </h2>
               <Button variant="ghost" size="icon" onClick={handleClose}>
                 <X className="h-6 w-6" />
               </Button>
             </div>
-            <p className="mt-4 text-sm md:text-base text-gray-400">{data.description}</p>
+            <p className="mt-4 text-sm md:text-base text-gray-400 sim-description">{data.description}</p>
             
-            <div className="scroll-anim">
+            <div className="scroll-anim mt-4">
               <DataVisualization scenario={scenario} />
             </div>
             
@@ -160,18 +215,18 @@ const CommandCenter = ({ scenario, onClose }: CommandCenterProps) => {
               <h3 className="text-lg font-semibold mb-3 flex items-center"><ServerCrash size={18} className="mr-2 text-gray-400" /> Live Event Log</h3>
               <div className="p-4 rounded-lg bg-black/40 text-sm font-mono text-gray-400 h-48 border border-white/10">
                 <ScrollArea className="h-full">
-                  <p className="text-green-400">[14:28:59] - SOS Beacon Activated. Location: 30.3165° N, 78.0322° E</p>
-                  <p>[14:29:01] - System initiated. Scenario: {data.title}.</p>
-                  <p>[14:29:02] - Fetching Blockchain ID: 1234 5678 9012</p>
-                  <p>[14:29:05] - ID Verified: Aarav Sharma.</p>
-                  <p>[14:29:06] - Accessing medical records...</p>
-                  <p className="text-red-400">[14:29:08] - ALERT: Known allergy to penicillin.</p>
-                  <p>[14:29:10] - Nearest medical unit identified: Unit 7B (2.1km away).</p>
-                  <p>[14:29:12] - Dispatching Unit 7B. ETA: 6 minutes.</p>
-                  <p>[14:29:15] - Notifying next of kin: Priya Sharma.</p>
-                  <p>[14:29:20] - Drone surveillance requested for crowd management.</p>
-                  <p>[14:29:25] - All systems nominal. Monitoring vitals.</p>
-                  <p>[14:29:30] - Vitals update: Heart rate elevated but stable.</p>
+                  <p className="log-line text-green-400">[14:28:59] - SOS Beacon Activated. Location: 30.3165° N, 78.0322° E</p>
+                  <p className="log-line">[14:29:01] - System initiated. Scenario: {data.title}.</p>
+                  <p className="log-line">[14:29:02] - Fetching Blockchain ID: 1234 5678 9012</p>
+                  <p className="log-line">[14:29:05] - ID Verified: Aarav Sharma.</p>
+                  <p className="log-line">[14:29:06] - Accessing medical records...</p>
+                  <p className="log-line text-red-400">[14:29:08] - ALERT: Known allergy to penicillin.</p>
+                  <p className="log-line">[14:29:10] - Nearest medical unit identified: Unit 7B (2.1km away).</p>
+                  <p className="log-line">[14:29:12] - Dispatching Unit 7B. ETA: 6 minutes.</p>
+                  <p className="log-line">[14:29:15] - Notifying next of kin: Priya Sharma.</p>
+                  <p className="log-line">[14:29:20] - Drone surveillance requested for crowd management.</p>
+                  <p className="log-line">[14:29:25] - All systems nominal. Monitoring vitals.</p>
+                  <p className="log-line">[14:29:30] - Vitals update: Heart rate elevated but stable.</p>
                 </ScrollArea>
               </div>
             </div>
