@@ -49,11 +49,33 @@ const CommandCenter = ({ scenario, onClose }: CommandCenterProps) => {
   const actions = scenarioActions[scenario] || [];
 
   useEffect(() => {
-    gsap.fromTo(containerRef.current, 
-      { backdropFilter: 'blur(0px)', backgroundColor: 'rgba(10, 10, 16, 0)' },
-      { backdropFilter: 'blur(16px)', backgroundColor: 'rgba(10, 10, 16, 0.8)', duration: 1, ease: 'expo.out' }
-    );
-    gsap.from('.sim-content', { opacity: 0, y: 50, duration: 1, ease: 'expo.out', delay: 0.5 });
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline();
+      
+      tl.fromTo(containerRef.current, 
+        { backdropFilter: 'blur(0px)', backgroundColor: 'rgba(10, 10, 16, 0)' },
+        { backdropFilter: 'blur(16px)', backgroundColor: 'rgba(10, 10, 16, 0.8)', duration: 0.8, ease: 'power2.out' }
+      );
+
+      tl.from('.sim-content', { 
+          opacity: 0, 
+          scale: 0.95,
+          y: 20,
+          duration: 0.6, 
+          ease: 'expo.out' 
+      }, "-=0.6");
+      
+      tl.from('.sim-content-inner > *', {
+          opacity: 0,
+          y: 20,
+          stagger: 0.1,
+          duration: 0.8,
+          ease: 'expo.out'
+      }, "-=0.3");
+
+    }, containerRef);
+
+    return () => ctx.revert();
   }, []);
 
   const handleClose = () => {
@@ -71,7 +93,7 @@ const CommandCenter = ({ scenario, onClose }: CommandCenterProps) => {
     <div ref={containerRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8">
       <div className="sim-content w-full max-w-4xl rounded-2xl border border-white/10 bg-black/20 text-white flex flex-col max-h-[90vh] overflow-hidden">
         <ScrollArea className="w-full flex-1">
-          <div className="p-4 md:p-8">
+          <div className="sim-content-inner p-4 md:p-8">
             <div className="flex justify-between items-center">
               <h2 className="text-xl md:text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#00BFFF] to-[#23D5AB]">
                 Live Simulation: <span className="text-white">{data.title}</span>
