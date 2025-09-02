@@ -99,3 +99,14 @@
     @apply bg-background text-foreground;
   }
 }
+
+@layer components {
+  .grid-item {
+    @apply flex items-center justify-center;
+  }
+  .grid-item::before {
+    content: '';
+    @apply w-0.5 h-0.5 bg-cyan-500 rounded-full opacity-0;
+    box-shadow: 0 0 4px 1px theme(colors.cyan.500);
+  }
+}

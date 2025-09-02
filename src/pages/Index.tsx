@@ -7,6 +7,7 @@ import Lenis from '@studio-freight/lenis';
 import NeuralNet from '@/components/NeuralNet';
 import CommandCenter from '@/components/CommandCenter';
 import PhoneMockup from '@/components/PhoneMockup';
+import PreloaderGrid from '@/components/PreloaderGrid';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 
@@ -54,14 +55,70 @@ const Index = () => {
     };
     window.addEventListener('mousemove', handleMouseMove);
 
+    // --- NEXT LEVEL PRELOADER ANIMATION ---
     const preloaderTl = gsap.timeline({
-        onComplete: () => { document.body.style.overflowY = 'auto'; }
+        onComplete: () => { 
+            document.body.style.overflowY = 'auto';
+            const preloader = document.getElementById('preloader');
+            if (preloader) preloader.style.display = 'none';
+        }
     });
-    preloaderTl
-      .fromTo('.throttled-logo', { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 1.5, ease: 'expo.out' })
-      .to('.throttled-logo', { opacity: 0, filter: 'blur(10px)', duration: 1, ease: 'expo.in' }, "+=1")
-      .fromTo('.suraksha-logo', { opacity: 0, scale: 1.2, filter: 'blur(10px)' }, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 1.5, ease: 'expo.out' })
-      .to('#preloader', { yPercent: -100, duration: 1.2, ease: 'expo.inOut' }, "+=1");
+
+    // Phase 1: Digital Genesis
+    preloaderTl.fromTo('.grid-item::before', 
+        { scale: 0 },
+        { 
+            scale: 1, 
+            opacity: 1,
+            duration: 1, 
+            ease: 'expo.out',
+            stagger: { each: 0.01, from: 'center', grid: [20,20] }
+        }
+    );
+
+    // Phase 2: Identity Flux (Throttled Logo)
+    preloaderTl.from('.throttled-logo', { opacity: 0, scale: 0.8, duration: 1, ease: 'expo.out' }, "-=0.5");
+    preloaderTl.to('.throttled-logo', { 
+        opacity: 0, 
+        scale: 1.5, 
+        filter: 'blur(10px)', 
+        duration: 1, 
+        ease: 'expo.in' 
+    }, "+=1");
+
+    // Grid reacts to the "shatter"
+    preloaderTl.to('.grid-item::before', {
+        keyframes: [
+            { scale: 1.5, opacity: 0.5, duration: 0.5, ease: 'power2.out' },
+            { scale: 1, opacity: 1, duration: 0.5, ease: 'power2.in' }
+        ],
+        stagger: { each: 0.01, from: 'center', grid: [20,20] }
+    }, "<");
+
+    // Phase 3: System Synthesis (Suraksha Logo)
+    preloaderTl.from('.suraksha-logo', {
+        opacity: 0,
+        scale: 0.5,
+        filter: 'blur(10px)',
+        duration: 1,
+        ease: 'expo.out'
+    }, "-=0.5");
+
+    // Phase 4: Quantum Tunnel
+    preloaderTl.to(['.suraksha-logo', '.grid-item::before'], {
+        scale: 0,
+        opacity: 0,
+        duration: 1.2,
+        ease: 'expo.in',
+        stagger: {
+            each: 0.01,
+            from: 'center',
+            grid: [20,20]
+        }
+    }, "+=1.5");
+
+    preloaderTl.to('#preloader', { opacity: 0, duration: 0.5 }, "-=0.5");
+
 
     const heroTl = gsap.timeline({ delay: preloaderTl.duration() - 1.5 });
     heroTl.from('.hero-line span', { y: 100, opacity: 0, stagger: 0.1, duration: 1, ease: 'expo.out' })
@@ -152,7 +209,8 @@ const Index = () => {
       {selectedScenario && <CommandCenter scenario={selectedScenario} onClose={() => setSelectedScenario(null)} />}
       
       <div id="preloader" className="fixed inset-0 bg-[#0A0A10] z-[100] flex items-center justify-center">
-        <div className="relative w-64 h-16">
+        <PreloaderGrid />
+        <div className="relative w-64 h-16 z-10">
             <ThrottledSoulsLogo className="throttled-logo absolute inset-0 w-full h-full opacity-0" />
             <SurakshaLogo className="suraksha-logo absolute inset-0 w-full h-full opacity-0" />
         </div>
