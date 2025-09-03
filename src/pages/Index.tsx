@@ -292,16 +292,6 @@ const Index = () => {
             animationFrameId = requestAnimationFrame(animate);
             const elapsedTime = clock.getElapsedTime();
             material.uniforms.uTime.value = elapsedTime;
-            
-            const positions = particleSystem.geometry.attributes.position.array as Float32Array;
-            const velocities = particleSystem.geometry.attributes.aVelocity.array as Float32Array;
-            for (let i = 0; i < particleCount; i++) {
-                const i3 = i * 3;
-                positions[i3] += velocities[i3];
-                positions[i3+1] += velocities[i3+1];
-                positions[i3+2] += velocities[i3+2];
-            }
-            particleSystem.geometry.attributes.position.needsUpdate = true;
 
             particleSystem.rotation.y = elapsedTime * 0.02;
             renderer.render(scene, camera);
@@ -359,7 +349,7 @@ const Index = () => {
       if (resizeHandler) window.removeEventListener('resize', resizeHandler);
       phoneCard?.removeEventListener('mousemove', handlePhoneTilt);
       phoneCard?.removeEventListener('mouseleave', resetPhoneTilt);
-      sosCard?.removeEventListener('click', handleSosClick);
+      sosCard?.addEventListener('click', handleSosClick);
       ScrollTrigger.getAll().forEach(trigger => trigger.kill());
       if (animationFrameId) cancelAnimationFrame(animationFrameId);
       if (renderer) renderer.dispose();
