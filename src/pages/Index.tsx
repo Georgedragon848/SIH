@@ -25,6 +25,11 @@ const Index = () => {
   const mainContentRef = useRef<HTMLDivElement>(null);
   const lenisRef = useRef<Lenis | null>(null);
 
+  useEffect(() => {
+    // Set the initial state of the UI using GSAP to avoid conflicts with React's render cycle.
+    gsap.set(mainContentRef.current, { opacity: 0, visibility: 'hidden' });
+  }, []);
+
   const revealUI = () => {
     if (!mainContentRef.current) return;
     gsap.set(mainContentRef.current, { visibility: 'visible' });
@@ -364,7 +369,7 @@ const Index = () => {
       
       {!isAssembled && <DustFormationEffect onComplete={() => setIsAssembled(true)} onConvergenceStart={revealUI} />}
 
-      <div ref={mainContentRef} style={{ opacity: 0, visibility: 'hidden' }}>
+      <div ref={mainContentRef}>
         <div ref={cursorRef} className="fixed top-0 left-0 w-3 h-3 bg-[#00BFFF] rounded-full pointer-events-none z-[9999] -translate-x-1/2 -translate-y-1/2 shadow-[0_0_20px_5px_#00BFFF]"></div>
 
         <div className="absolute top-0 left-0 w-full h-full overflow-hidden z-0">
