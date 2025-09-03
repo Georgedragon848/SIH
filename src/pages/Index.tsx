@@ -32,10 +32,9 @@ const Index = () => {
     const uiTl = gsap.timeline();
     uiTl.to(mainContentRef.current, { opacity: 1, duration: 2, ease: 'power2.out' });
     
-    uiTl.from(['.hero-line span', globeRef.current], {
+    uiTl.from(['.hero-line span'], {
         opacity: 0,
         y: 40,
-        scale: 0.8,
         duration: 1.5,
         stagger: 0.1,
         ease: 'expo.out'
@@ -78,8 +77,10 @@ const Index = () => {
     });
 
     let renderer: THREE.WebGLRenderer;
-    let globeMouseMoveHandler: (event: MouseEvent) => void;
+    let globeInteractionHandler: (event: MouseEvent) => void;
+    let globeClickHandler: (event: MouseEvent) => void;
     let resizeHandler: () => void;
+    let animationFrameId: number;
 
     const initGlobe = () => {
         if (!globeRef.current || globeRef.current.childElementCount > 0) return;
@@ -93,32 +94,159 @@ const Index = () => {
         renderer.setPixelRatio(window.devicePixelRatio);
         container.appendChild(renderer.domElement);
 
-        // Particle Globe
-        const particleCount = 10000;
-        const positions = new Float32Array(particleCount * 3);
         const globeRadius = 2.2;
+
+        // Custom Shaders for the "Legendary" effect
+        const vertexShader = `
+          uniform float uTime;
+          uniform vec3 uMouse;
+          uniform float uPingTime;
+          uniform vec3 uPingPosition;
+
+          attribute float aRandom;
+          attribute vec3 aFlowDirection;
+
+          varying float vOpacity;
+          varying float vGlow;
+
+          // 3D Perlin Noise
+          vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+          vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+          vec4 permute(vec4 x) { return mod289(((x*34.0)+1.0)*x); }
+          vec4 taylorInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }
+          float snoise(vec3 v) {
+            const vec2 C = vec2(1.0/6.0, 1.0/3.0);
+            const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
+            vec3 i = floor(v + dot(v, C.yyy));
+            vec3 x0 = v - i + dot(i, C.xxx);
+            vec3 g = step(x0.yzx, x0.xyz);
+            vec3 l = 1.0 - g;
+            vec3 i1 = min(g.xyz, l.zxy);
+            vec3 i2 = max(g.xyz, l.zxy);
+            vec3 x1 = x0 - i1 + C.xxx;
+            vec3 x2 = x0 - i2 + C.yyy;
+            vec3 x3 = x0 - D.yyy;
+            i = mod289(i);
+            vec4 p = permute(permute(permute(
+                      i.z + vec4(0.0, i1.z, i2.z, 1.0))
+                    + i.y + vec4(0.0, i1.y, i2.y, 1.0))
+                    + i.x + vec4(0.0, i1.x, i2.x, 1.0));
+            float n_ = 0.142857142857;
+            vec3 ns = n_ * D.wyz - D.xzx;
+            vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
+            vec4 x_ = floor(j * ns.z);
+            vec4 y_ = floor(j - 7.0 * x_);
+            vec4 x = x_ * ns.x + ns.yyyy;
+            vec4 y = y_ * ns.x + ns.yyyy;
+            vec4 h = 1.0 - abs(x) - abs(y);
+            vec4 b0 = vec4(x.xy, y.xy);
+            vec4 b1 = vec4(x.zw, y.zw);
+            vec4 s0 = floor(b0)*2.0 + 1.0;
+            vec4 s1 = floor(b1)*2.0 + 1.0;
+            vec4 sh = -step(h, vec4(0.0));
+            vec4 a0 = b0.xzyw + s0.xzyw*sh.xxyy;
+            vec4 a1 = b1.xzyw + s1.xzyw*sh.zzww;
+            vec3 p0 = vec3(a0.xy, h.x);
+            vec3 p1 = vec3(a0.zw, h.y);
+            vec3 p2 = vec3(a1.xy, h.z);
+            vec3 p3 = vec3(a1.zw, h.w);
+            vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2,p2), dot(p3,p3)));
+            p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
+            vec4 m = max(0.6 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0);
+            m = m * m;
+            return 42.0 * dot(m*m, vec4(dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3)));
+          }
+
+          void main() {
+            // Flowing animation
+            float time = uTime * 0.2 + aRandom * 10.0;
+            vec3 flowPosition = position + aFlowDirection * mod(time, 2.0);
+            flowPosition = normalize(flowPosition) * ${globeRadius.toFixed(2)};
+
+            // Mouse interaction: create a "gravitational well"
+            float mouseDist = distance(flowPosition, uMouse);
+            float mouseStrength = smoothstep(1.5, 0.0, mouseDist);
+            vec3 displacement = normalize(uMouse - flowPosition) * mouseStrength * 0.5;
+            vec3 finalPosition = flowPosition + displacement;
+
+            // Add noise for a more organic feel
+            finalPosition += snoise(finalPosition * 2.0 + uTime * 0.1) * 0.05;
+            finalPosition = normalize(finalPosition) * ${globeRadius.toFixed(2)};
+
+            // Ping shockwave effect
+            float pingDist = distance(finalPosition, uPingPosition);
+            float pingStrength = smoothstep(0.0, 2.0, uPingTime) * (1.0 - smoothstep(2.0, 4.0, uPingTime)); // Fade in and out
+            float ripple = smoothstep(pingStrength - 0.1, pingStrength, pingDist) * (1.0 - smoothstep(pingStrength, pingStrength + 0.1, pingDist));
+            
+            vGlow = mouseStrength + ripple * 2.0;
+            vOpacity = 0.5 + mouseStrength * 0.5 + ripple;
+
+            vec4 modelPosition = modelMatrix * vec4(finalPosition, 1.0);
+            vec4 viewPosition = viewMatrix * modelPosition;
+            vec4 projectedPosition = projectionMatrix * viewPosition;
+            gl_Position = projectedPosition;
+            gl_PointSize = (2.0 + vGlow * 5.0) * (1.0 / -viewPosition.z);
+          }
+        `;
+
+        const fragmentShader = `
+          varying float vOpacity;
+          varying float vGlow;
+          void main() {
+            float distanceToCenter = distance(gl_PointCoord, vec2(0.5));
+            float strength = 1.0 - (distanceToCenter * 2.0);
+            
+            vec3 color = mix(vec3(0.0, 0.2, 0.5), vec3(0.5, 1.0, 1.0), vGlow);
+            
+            gl_FragColor = vec4(color, strength * vOpacity);
+          }
+        `;
+
+        // Particle Geometry
+        const particleCount = 20000;
+        const positions = new Float32Array(particleCount * 3);
+        const randoms = new Float32Array(particleCount);
+        const flowDirections = new Float32Array(particleCount * 3);
+
         for (let i = 0; i < particleCount; i++) {
             const phi = Math.acos(-1 + (2 * i) / particleCount);
             const theta = Math.sqrt(particleCount * Math.PI) * phi;
             positions[i * 3] = globeRadius * Math.cos(theta) * Math.sin(phi);
             positions[i * 3 + 1] = globeRadius * Math.sin(theta) * Math.sin(phi);
             positions[i * 3 + 2] = globeRadius * Math.cos(phi);
+            randoms[i] = Math.random();
+
+            // Create a random tangent vector for flow
+            let randomVec = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize();
+            let normal = new THREE.Vector3(positions[i*3], positions[i*3+1], positions[i*3+2]).normalize();
+            let tangent = randomVec.sub(normal.multiplyScalar(randomVec.dot(normal))).normalize();
+            flowDirections[i * 3] = tangent.x;
+            flowDirections[i * 3 + 1] = tangent.y;
+            flowDirections[i * 3 + 2] = tangent.z;
         }
         const geometry = new THREE.BufferGeometry();
         geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-        const material = new THREE.PointsMaterial({
-            size: 0.015,
-            color: 0x00BFFF,
+        geometry.setAttribute('aRandom', new THREE.BufferAttribute(randoms, 1));
+        geometry.setAttribute('aFlowDirection', new THREE.BufferAttribute(flowDirections, 3));
+
+        const material = new THREE.ShaderMaterial({
+            vertexShader,
+            fragmentShader,
+            uniforms: {
+                uTime: { value: 0 },
+                uMouse: { value: new THREE.Vector3(10, 10, 10) }, // Start mouse far away
+                uPingTime: { value: 100 },
+                uPingPosition: { value: new THREE.Vector3() },
+            },
             blending: THREE.AdditiveBlending,
             transparent: true,
-            opacity: 0,
+            depthWrite: false,
         });
+
         const particleGlobe = new THREE.Points(geometry, material);
-        particleGlobe.scale.set(0, 0, 0);
         scene.add(particleGlobe);
 
         // Atmosphere
-        const atmosphereGeometry = new THREE.SphereGeometry(globeRadius + 0.3, 32, 32);
         const atmosphereMaterial = new THREE.ShaderMaterial({
             vertexShader: `
                 varying vec3 vNormal;
@@ -128,49 +256,77 @@ const Index = () => {
                 }
             `,
             fragmentShader: `
+                uniform vec3 uMouse;
                 varying vec3 vNormal;
                 void main() {
-                    float intensity = pow(0.6 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 2.0);
-                    gl_FragColor = vec4(0.0, 0.749, 1.0, 1.0) * intensity * 0.5;
+                    float baseIntensity = pow(0.6 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 2.0);
+                    
+                    // Mouse glow effect on atmosphere
+                    vec3 viewDirection = normalize(uMouse - vNormal);
+                    float mouseGlow = pow(max(0.0, dot(vNormal, viewDirection)), 4.0);
+
+                    gl_FragColor = vec4(0.0, 0.749, 1.0, 1.0) * (baseIntensity * 0.5 + mouseGlow * 0.5);
                 }
             `,
+            uniforms: {
+                uMouse: { value: new THREE.Vector3(10, 10, 10) },
+            },
             blending: THREE.AdditiveBlending,
             side: THREE.BackSide,
             transparent: true,
         });
-        const atmosphere = new THREE.Mesh(atmosphereGeometry, atmosphereMaterial);
-        atmosphere.scale.set(0, 0, 0);
+        const atmosphere = new THREE.Mesh(new THREE.SphereGeometry(globeRadius + 0.3, 40, 40), atmosphereMaterial);
         scene.add(atmosphere);
 
         // GSAP animation for appearance
-        const globeTl = gsap.timeline({ delay: 0.5 });
-        globeTl.to(particleGlobe.scale, { x: 1, y: 1, z: 1, duration: 2, ease: 'expo.out' })
-          .to(material, { opacity: 0.8, duration: 1.5, ease: 'power2.inOut' }, "<")
-          .to(atmosphere.scale, { x: 1, y: 1, z: 1, duration: 2, ease: 'expo.out' }, "<");
+        gsap.from(particleGlobe.scale, { x: 0, y: 0, z: 0, duration: 2, ease: 'expo.out', delay: 0.5 });
+        gsap.from(atmosphere.scale, { x: 0, y: 0, z: 0, duration: 2, ease: 'expo.out', delay: 0.5 });
 
-        const mouse = { x: 0, y: 0 };
-        globeMouseMoveHandler = (event: MouseEvent) => {
+        // Interaction
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+        const interactionSphere = new THREE.Mesh(new THREE.SphereGeometry(globeRadius, 32, 32)); // Invisible sphere for raycasting
+
+        globeInteractionHandler = (event: MouseEvent) => {
             mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
             mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObject(interactionSphere);
+            if (intersects.length > 0) {
+                const intersectPoint = intersects[0].point;
+                gsap.to(material.uniforms.uMouse.value, {
+                    x: intersectPoint.x, y: intersectPoint.y, z: intersectPoint.z,
+                    duration: 1, ease: 'power3.out'
+                });
+                gsap.to(atmosphereMaterial.uniforms.uMouse.value, {
+                    x: intersectPoint.x, y: intersectPoint.y, z: intersectPoint.z,
+                    duration: 1, ease: 'power3.out'
+                });
+            }
         };
-        window.addEventListener('mousemove', globeMouseMoveHandler);
+        window.addEventListener('mousemove', globeInteractionHandler);
+
+        globeClickHandler = (event: MouseEvent) => {
+            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObject(interactionSphere);
+            if (intersects.length > 0) {
+                material.uniforms.uPingPosition.value.copy(intersects[0].point);
+                material.uniforms.uPingTime.value = 0;
+            }
+        };
+        container.addEventListener('click', globeClickHandler);
 
         const clock = new THREE.Clock();
         const animate = () => {
-            requestAnimationFrame(animate);
+            animationFrameId = requestAnimationFrame(animate);
             const elapsedTime = clock.getElapsedTime();
+            material.uniforms.uTime.value = elapsedTime;
+            material.uniforms.uPingTime.value += 0.05;
 
-            // Base rotation + mouse influence
-            const targetRotationY = elapsedTime * 0.1 + mouse.x * 0.5;
-            const targetRotationX = -mouse.y * 0.3;
-
-            // Smoothly interpolate to target rotation
-            particleGlobe.rotation.y += (targetRotationY - particleGlobe.rotation.y) * 0.05;
-            particleGlobe.rotation.x += (targetRotationX - particleGlobe.rotation.x) * 0.05;
-            atmosphere.rotation.copy(particleGlobe.rotation);
-
-            // Breathing effect
-            material.size = 0.015 + Math.sin(elapsedTime * 0.8) * 0.002;
+            particleGlobe.rotation.y = elapsedTime * 0.05;
+            atmosphere.rotation.y = elapsedTime * 0.05;
 
             renderer.render(scene, camera);
         };
@@ -222,12 +378,14 @@ const Index = () => {
 
     return () => {
       window.removeEventListener('mousemove', handleMouseMove);
-      if (globeMouseMoveHandler) window.removeEventListener('mousemove', globeMouseMoveHandler);
+      if (globeInteractionHandler) window.removeEventListener('mousemove', globeInteractionHandler);
+      if (globeRef.current && globeClickHandler) globeRef.current.removeEventListener('click', globeClickHandler);
       if (resizeHandler) window.removeEventListener('resize', resizeHandler);
       phoneCard?.removeEventListener('mousemove', handlePhoneTilt);
       phoneCard?.removeEventListener('mouseleave', resetPhoneTilt);
       sosCard?.removeEventListener('click', handleSosClick);
       ScrollTrigger.getAll().forEach(trigger => trigger.kill());
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
       if (renderer) renderer.dispose();
       lenis.destroy();
       lenisRef.current = null;
@@ -250,7 +408,7 @@ const Index = () => {
 
         <main className="relative z-10 px-6 md:px-12 lg:px-24">
           <section className="min-h-screen flex flex-col items-center justify-center text-center relative">
-            <div ref={globeRef} className="absolute inset-0 z-[-1] opacity-20"></div>
+            <div ref={globeRef} className="absolute inset-0 z-[-1] opacity-50"></div>
             <h1 className="text-4xl md:text-6xl lg:text-8xl font-extrabold tracking-tighter">
               <div className="hero-line overflow-hidden pb-2"><span className="inline-block">Predictive Safety.</span></div>
               <div className="hero-line overflow-hidden pb-2"><span className="inline-block">Proactive Response.</span></div>
