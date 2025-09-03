@@ -94,18 +94,20 @@ const Index = () => {
         renderer.setPixelRatio(window.devicePixelRatio);
         container.appendChild(renderer.domElement);
 
-        const globeRadius = 2.5;
+        const globeRadius = 2.8;
 
         const vertexShader = `
           uniform float uTime;
           uniform vec3 uMouse;
-          uniform float uNovaTime;
-          uniform vec3 uNovaPosition;
+          uniform float uSupernovaTime;
+          uniform vec3 uSupernovaPosition;
+          uniform float uGenesis; // 0 = chaos, 1 = order
 
+          attribute float aScale;
           attribute vec3 aVelocity;
-          varying float vSpeed;
+          varying float vLuminosity;
 
-          // Simplex Noise and Curl Noise functions
+          // Curl Noise for cosmic fluid dynamics
           vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
           vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
           vec4 permute(vec4 x) { return mod289(((x*34.0)+1.0)*x); }
@@ -152,25 +154,13 @@ const Index = () => {
             m = m * m;
             return 42.0 * dot(m*m, vec4(dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3)));
           }
-
-          vec3 snoiseVec3(vec3 x) {
-            float s = snoise(vec3(x));
-            float s1 = snoise(vec3(x.y - 19.1, x.z + 33.4, x.x + 47.2));
-            float s2 = snoise(vec3(x.z + 74.2, x.x - 124.5, x.y + 99.4));
-            return vec3(s, s1, s2);
-          }
-
-          vec3 curlNoise(vec3 p) {
+          vec3 snoiseVec3(vec3 x){ return vec3(snoise(vec3(x)), snoise(vec3(x.y - 19.1, x.z + 33.4, x.x + 47.2)), snoise(vec3(x.z + 74.2, x.x - 124.5, x.y + 99.4))); }
+          vec3 curlNoise(vec3 p){
             const float e = .1;
-            vec3 dx = vec3(e, 0.0, 0.0);
-            vec3 dy = vec3(0.0, e, 0.0);
-            vec3 dz = vec3(0.0, 0.0, e);
-            vec3 p_x0 = snoiseVec3(p - dx);
-            vec3 p_x1 = snoiseVec3(p + dx);
-            vec3 p_y0 = snoiseVec3(p - dy);
-            vec3 p_y1 = snoiseVec3(p + dy);
-            vec3 p_z0 = snoiseVec3(p - dz);
-            vec3 p_z1 = snoiseVec3(p + dz);
+            vec3 dx = vec3(e, 0.0, 0.0); vec3 dy = vec3(0.0, e, 0.0); vec3 dz = vec3(0.0, 0.0, e);
+            vec3 p_x0 = snoiseVec3(p - dx); vec3 p_x1 = snoiseVec3(p + dx);
+            vec3 p_y0 = snoiseVec3(p - dy); vec3 p_y1 = snoiseVec3(p + dy);
+            vec3 p_z0 = snoiseVec3(p - dz); vec3 p_z1 = snoiseVec3(p + dz);
             float x = p_y1.z - p_y0.z - p_z1.y + p_z0.y;
             float y = p_z1.x - p_z0.x - p_x1.z + p_x0.z;
             float z = p_x1.y - p_x0.y - p_y1.x + p_y0.x;
@@ -181,94 +171,90 @@ const Index = () => {
             vec3 pos = position;
             vec3 velocity = aVelocity;
             
-            // Curl noise for fluid motion
-            vec3 curl = curlNoise(pos * 0.2 + uTime * 0.05);
-            velocity += curl * 0.001;
-
-            // Mouse interaction
+            // Genesis Engine: Gravitational Pull from the cursor singularity
             float mouseDist = distance(pos, uMouse);
-            float mouseStrength = smoothstep(1.5, 0.0, mouseDist);
-            velocity += normalize(uMouse - pos) * mouseStrength * 0.02;
+            float gravity = pow(1.0 / (mouseDist + 0.1), 2.0) * 0.1 * uGenesis;
+            velocity += normalize(uMouse - pos) * gravity;
+            
+            // Impart rotational velocity for the vortex effect
+            vec3 tangent = cross(normalize(uMouse - pos), normalize(uMouse));
+            velocity += tangent * gravity * 0.5;
 
-            // Nova Burst effect
-            float novaDist = distance(pos, uNovaPosition);
-            float novaFalloff = 1.0 - smoothstep(0.0, 2.0, uNovaTime);
-            float novaStrength = uNovaTime * (1.0 - uNovaTime); // Parabolic curve for burst and retract
-            velocity += normalize(pos - uNovaPosition) * novaStrength * 0.2 * novaFalloff;
+            // Cosmic fluid dynamics
+            vec3 curl = curlNoise(pos * 0.1 + uTime * 0.05);
+            velocity += curl * 0.002 * uGenesis;
 
-            // Re-project to sphere surface and dampen velocity
+            // Supernova Event: Explosive force
+            float supernovaDist = distance(pos, uSupernovaPosition);
+            float supernovaFalloff = 1.0 - smoothstep(0.0, 1.5, uSupernovaTime);
+            float supernovaStrength = uSupernovaTime * (1.0 - uSupernovaTime);
+            velocity += normalize(pos - uSupernovaPosition) * supernovaStrength * 0.5 * supernovaFalloff;
+
+            // Apply velocity and dampen
             pos += velocity;
-            pos = normalize(pos) * ${globeRadius.toFixed(2)};
-            velocity *= 0.96;
+            velocity *= 0.94;
 
-            vSpeed = length(velocity);
+            // Re-project to sphere for ordered state, or let them drift in chaos
+            vec3 orderedPos = normalize(pos) * globeRadius;
+            pos = mix(pos, orderedPos, uGenesis);
+
+            vLuminosity = length(velocity) * 10.0 + (1.0 - uGenesis) * 0.1;
 
             vec4 modelPosition = modelMatrix * vec4(pos, 1.0);
             vec4 viewPosition = viewMatrix * modelPosition;
             gl_Position = projectionMatrix * viewPosition;
-            gl_PointSize = (1.5 + vSpeed * 20.0) * (1.0 / -viewPosition.z);
+            gl_PointSize = aScale * (2.0 + vLuminosity * 5.0) * (1.0 / -viewPosition.z);
           }
         `;
 
         const fragmentShader = `
-          varying float vSpeed;
+          varying float vLuminosity;
           void main() {
             float distanceToCenter = distance(gl_PointCoord, vec2(0.5));
             float strength = 1.0 - (distanceToCenter * 2.0);
             
-            vec3 color = mix(vec3(0.0, 0.2, 0.5), vec3(0.8, 1.0, 1.0), vSpeed * 5.0);
+            vec3 deepSpace = vec3(0.1, 0.0, 0.2);
+            vec3 nebula = vec3(0.3, 0.2, 0.8);
+            vec3 star = vec3(0.9, 0.9, 1.0);
+            
+            vec3 color = mix(deepSpace, nebula, vLuminosity);
+            color = mix(color, star, vLuminosity * 0.5);
             
             gl_FragColor = vec4(color, strength);
           }
         `;
 
-        const particleCount = 30000;
+        const particleCount = 40000;
         const positions = new Float32Array(particleCount * 3);
         const velocities = new Float32Array(particleCount * 3);
+        const scales = new Float32Array(particleCount);
         for (let i = 0; i < particleCount; i++) {
-            const phi = Math.acos(-1 + (2 * i) / particleCount);
-            const theta = Math.sqrt(particleCount * Math.PI) * phi;
-            positions[i * 3] = globeRadius * Math.cos(theta) * Math.sin(phi);
-            positions[i * 3 + 1] = globeRadius * Math.sin(theta) * Math.sin(phi);
-            positions[i * 3 + 2] = globeRadius * Math.cos(phi);
+            positions[i * 3] = (Math.random() - 0.5) * 15;
+            positions[i * 3 + 1] = (Math.random() - 0.5) * 15;
+            positions[i * 3 + 2] = (Math.random() - 0.5) * 15;
+            scales[i] = Math.random() * 0.5 + 0.5;
         }
         const geometry = new THREE.BufferGeometry();
         geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
         geometry.setAttribute('aVelocity', new THREE.BufferAttribute(velocities, 3));
+        geometry.setAttribute('aScale', new THREE.BufferAttribute(scales, 1));
 
         const material = new THREE.ShaderMaterial({
             vertexShader, fragmentShader,
             uniforms: {
                 uTime: { value: 0 },
-                uMouse: { value: new THREE.Vector3(10, 10, 10) },
-                uNovaTime: { value: 0 },
-                uNovaPosition: { value: new THREE.Vector3() },
+                uMouse: { value: new THREE.Vector3(0, 0, 100) },
+                uSupernovaTime: { value: 100 },
+                uSupernovaPosition: { value: new THREE.Vector3() },
+                uGenesis: { value: 0.0 }
             },
             blending: THREE.AdditiveBlending, transparent: true, depthWrite: false,
         });
 
-        const particleGlobe = new THREE.Points(geometry, material);
-        scene.add(particleGlobe);
-
-        // Energy Core
-        const coreMaterial = new THREE.ShaderMaterial({
-            vertexShader: `varying vec3 vNormal; void main() { vNormal = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-            fragmentShader: `
-                uniform float uIntensity;
-                varying vec3 vNormal;
-                void main() {
-                    float intensity = pow(0.5 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 2.0);
-                    gl_FragColor = vec4(0.5, 0.8, 1.0, 1.0) * intensity * uIntensity;
-                }
-            `,
-            uniforms: { uIntensity: { value: 1.0 } },
-            blending: THREE.AdditiveBlending, side: THREE.BackSide, transparent: true,
-        });
-        const core = new THREE.Mesh(new THREE.SphereGeometry(globeRadius * 0.9, 32, 32), coreMaterial);
-        scene.add(core);
-
-        gsap.from(particleGlobe.scale, { x: 0, y: 0, z: 0, duration: 2, ease: 'expo.out', delay: 0.5 });
-        gsap.from(core.scale, { x: 0, y: 0, z: 0, duration: 2, ease: 'expo.out', delay: 0.5 });
+        const particleSystem = new THREE.Points(geometry, material);
+        scene.add(particleSystem);
+        
+        gsap.to(material.uniforms.uGenesis, { value: 1.0, duration: 10, ease: 'power2.inOut', delay: 2 });
 
         const raycaster = new THREE.Raycaster();
         const mouse = new THREE.Vector2();
@@ -285,9 +271,6 @@ const Index = () => {
                     x: intersectPoint.x, y: intersectPoint.y, z: intersectPoint.z,
                     duration: 1, ease: 'power3.out'
                 });
-                gsap.to(coreMaterial.uniforms.uIntensity, { value: 3.0, duration: 1, ease: 'power3.out' });
-            } else {
-                gsap.to(coreMaterial.uniforms.uIntensity, { value: 1.0, duration: 1, ease: 'power3.out' });
             }
         };
         window.addEventListener('mousemove', globeInteractionHandler);
@@ -298,9 +281,8 @@ const Index = () => {
             raycaster.setFromCamera(mouse, camera);
             const intersects = raycaster.intersectObject(interactionSphere);
             if (intersects.length > 0) {
-                material.uniforms.uNovaPosition.value.copy(intersects[0].point);
-                gsap.fromTo(material.uniforms.uNovaTime, { value: 0 }, { value: 1, duration: 1.5, ease: 'power3.out' });
-                gsap.fromTo(coreMaterial.uniforms.uIntensity, { value: 1.0 }, { value: 10.0, duration: 0.5, ease: 'power2.out', yoyo: true, repeat: 1 });
+                material.uniforms.uSupernovaPosition.value.copy(intersects[0].point);
+                gsap.fromTo(material.uniforms.uSupernovaTime, { value: 0 }, { value: 1, duration: 2, ease: 'power3.out' });
             }
         };
         container.addEventListener('click', globeClickHandler);
@@ -311,20 +293,17 @@ const Index = () => {
             const elapsedTime = clock.getElapsedTime();
             material.uniforms.uTime.value = elapsedTime;
             
-            // Update particle positions based on velocity
-            const positions = particleGlobe.geometry.attributes.position.array as Float32Array;
-            const velocities = particleGlobe.geometry.attributes.aVelocity.array as Float32Array;
+            const positions = particleSystem.geometry.attributes.position.array as Float32Array;
+            const velocities = particleSystem.geometry.attributes.aVelocity.array as Float32Array;
             for (let i = 0; i < particleCount; i++) {
                 const i3 = i * 3;
                 positions[i3] += velocities[i3];
                 positions[i3+1] += velocities[i3+1];
                 positions[i3+2] += velocities[i3+2];
             }
-            particleGlobe.geometry.attributes.position.needsUpdate = true;
+            particleSystem.geometry.attributes.position.needsUpdate = true;
 
-            particleGlobe.rotation.y = elapsedTime * 0.02;
-            core.rotation.y = elapsedTime * 0.02;
-
+            particleSystem.rotation.y = elapsedTime * 0.02;
             renderer.render(scene, camera);
         };
         animate();
