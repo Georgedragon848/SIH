@@ -8,6 +8,7 @@ import NeuralNet from '@/components/NeuralNet';
 import CommandCenter from '@/components/CommandCenter';
 import PhoneMockup from '@/components/PhoneMockup';
 import Starfield from '@/components/Starfield';
+import DustFormationEffect from '@/components/DustFormationEffect';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 
@@ -21,32 +22,46 @@ const Index = () => {
   const aiCardRef = useRef<HTMLDivElement>(null);
   const sosCardRef = useRef<HTMLDivElement>(null);
   const [selectedScenario, setSelectedScenario] = useState<string | null>(null);
+  const [isAssembled, setIsAssembled] = useState(false);
   const mainContentRef = useRef<HTMLDivElement>(null);
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
-    gsap.fromTo(mainContentRef.current, { opacity: 0 }, { opacity: 1, duration: 2, delay: 0.5, ease: 'power2.out' });
-    gsap.from(['.hero-line span'], {
+    gsap.set(mainContentRef.current, { opacity: 0, visibility: 'hidden' });
+  }, []);
+
+  const revealUI = () => {
+    if (!mainContentRef.current) return;
+    gsap.set(mainContentRef.current, { visibility: 'visible' });
+
+    const uiTl = gsap.timeline();
+    uiTl.to(mainContentRef.current, { opacity: 1, duration: 2, ease: 'power2.out' });
+    
+    uiTl.from(['.hero-line span'], {
         opacity: 0,
         y: 40,
         duration: 1.5,
         stagger: 0.1,
-        ease: 'expo.out',
-        delay: 1
-    });
-  }, []);
+        ease: 'expo.out'
+    }, "-=1.5");
+  };
 
   useEffect(() => {
     if (selectedScenario) {
         lenisRef.current?.stop();
         document.body.style.overflow = 'hidden';
-    } else {
+    } else if (isAssembled) {
         lenisRef.current?.start();
         document.body.style.overflow = '';
     }
-  }, [selectedScenario]);
+  }, [selectedScenario, isAssembled]);
 
   useEffect(() => {
+    if (!isAssembled) {
+      document.body.style.overflow = 'hidden';
+      return;
+    }
+
     const lenis = new Lenis();
     lenisRef.current = lenis;
     function raf(time: number) { lenis.raf(time); requestAnimationFrame(raf); }
@@ -344,88 +359,93 @@ const Index = () => {
       ScrollTrigger.getAll().forEach(trigger => trigger.kill());
       if (animationFrameId) cancelAnimationFrame(animationFrameId);
       if (renderer) renderer.dispose();
-      lenis.destroy();
+      if (lenis) lenis.destroy();
       lenisRef.current = null;
     };
-  }, []);
+  }, [isAssembled]);
 
   return (
     <div ref={mainContainerRef} className="bg-[#0A0A10] text-white font-manrope min-h-screen overflow-x-hidden selection:bg-[#00BFFF] selection:text-black">
       {selectedScenario && <CommandCenter scenario={selectedScenario} onClose={() => setSelectedScenario(null)} />}
       
-      <Starfield />
+      {!isAssembled && <DustFormationEffect onComplete={() => setIsAssembled(true)} onConvergenceStart={revealUI} />}
 
-      <div ref={mainContentRef}>
-        <div ref={cursorRef} className="fixed top-0 left-0 w-3 h-3 bg-[#00BFFF] rounded-full pointer-events-none z-[9999] -translate-x-1/2 -translate-y-1/2 shadow-[0_0_20px_5px_#00BFFF]"></div>
+      {isAssembled && (
+        <>
+          <Starfield />
+          <div ref={mainContentRef}>
+            <div ref={cursorRef} className="fixed top-0 left-0 w-3 h-3 bg-[#00BFFF] rounded-full pointer-events-none z-[9999] -translate-x-1/2 -translate-y-1/2 shadow-[0_0_20px_5px_#00BFFF]"></div>
 
-        <div className="absolute top-0 left-0 w-full h-full overflow-hidden z-0">
-          <div className="absolute -top-1/4 -left-1/4 w-1/2 h-1/2 bg-gradient-radial from-[#00BFFF]/30 to-transparent to-70% animate-[pulse_10s_cubic-bezier(0.4,0,0.6,1)_infinite]"></div>
-          <div className="absolute -bottom-1/4 -right-1/4 w-1/2 h-1/2 bg-gradient-radial from-[#23D5AB]/30 to-transparent to-70% animate-[pulse_12s_cubic-bezier(0.4,0,6,1)_infinite_0.5s]"></div>
-        </div>
+            <div className="absolute top-0 left-0 w-full h-full overflow-hidden z-0">
+              <div className="absolute -top-1/4 -left-1/4 w-1/2 h-1/2 bg-gradient-radial from-[#00BFFF]/30 to-transparent to-70% animate-[pulse_10s_cubic-bezier(0.4,0,0.6,1)_infinite]"></div>
+              <div className="absolute -bottom-1/4 -right-1/4 w-1/2 h-1/2 bg-gradient-radial from-[#23D5AB]/30 to-transparent to-70% animate-[pulse_12s_cubic-bezier(0.4,0,6,1)_infinite_0.5s]"></div>
+            </div>
 
-        <main className="relative z-10 px-6 md:px-12 lg:px-24">
-          <section className="min-h-screen flex flex-col items-center justify-center text-center relative">
-            <div ref={globeRef} className="absolute inset-0 z-[-1] opacity-75"></div>
-            <h1 className="text-4xl md:text-6xl lg:text-8xl font-extrabold tracking-tighter">
-              <div className="hero-line overflow-hidden pb-2"><span className="inline-block">Predictive Safety.</span></div>
-              <div className="hero-line overflow-hidden pb-2"><span className="inline-block">Proactive Response.</span></div>
-              <div className="hero-line overflow-hidden"><span className="inline-block text-transparent bg-clip-text bg-gradient-to-r from-[#00BFFF] to-[#23D5AB]">Absolute Peace of Mind.</span></div>
-            </h1>
-            <p className="mt-8 max-w-2xl text-lg md:text-xl text-gray-400">
-              Project Suraksha leverages next-generation technology to create a proactive safety net for citizens and tourists in Uttarakhand.
-            </p>
-          </section>
+            <main className="relative z-10 px-6 md:px-12 lg:px-24">
+              <section className="min-h-screen flex flex-col items-center justify-center text-center relative">
+                <div ref={globeRef} className="absolute inset-0 z-[-1] opacity-75"></div>
+                <h1 className="text-4xl md:text-6xl lg:text-8xl font-extrabold tracking-tighter">
+                  <div className="hero-line overflow-hidden pb-2"><span className="inline-block">Predictive Safety.</span></div>
+                  <div className="hero-line overflow-hidden pb-2"><span className="inline-block">Proactive Response.</span></div>
+                  <div className="hero-line overflow-hidden"><span className="inline-block text-transparent bg-clip-text bg-gradient-to-r from-[#00BFFF] to-[#23D5AB]">Absolute Peace of Mind.</span></div>
+                </h1>
+                <p className="mt-8 max-w-2xl text-lg md:text-xl text-gray-400">
+                  Project Suraksha leverages next-generation technology to create a proactive safety net for citizens and tourists in Uttarakhand.
+                </p>
+              </section>
 
-          <section id="bento-grid" className="py-20">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  <div ref={phoneCardRef} className="bento-card md:col-span-2 p-8 rounded-3xl bg-white/5 backdrop-blur-xl border border-white/10 flex flex-col justify-between">
-                      <div>
-                          <Shield className="w-10 h-10 text-[#00BFFF] mb-4" />
-                          <h3 className="text-2xl font-bold mb-2">Blockchain Verified ID</h3>
-                          <p className="text-gray-400">Tamper-proof digital identities for every individual, ensuring secure and verifiable information access for authorities.</p>
-                      </div>
-                      <div className="mt-8 flex-grow flex items-center justify-center">
-                          <PhoneMockap />
-                      </div>
-                  </div>
-                  <div ref={aiCardRef} className="bento-card p-8 rounded-3xl bg-white/5 backdrop-blur-xl border border-white/10">
-                      <BrainCircuit className="w-10 h-10 text-[#23D5AB] mb-4" />
-                      <h3 className="text-2xl font-bold mb-2">AI-Powered Detection</h3>
-                      <p className="text-gray-400">Real-time monitoring and anomaly detection to identify potential threats before they escalate.</p>
-                      <div className="mt-8 h-48 text-[#23D5AB]"><NeuralNet /></div>
-                  </div>
-                  <div ref={sosCardRef} className="bento-card p-8 rounded-3xl bg-white/5 backdrop-blur-xl border border-white/10 group cursor-pointer relative overflow-hidden">
-                      <div className="flex justify-between items-start">
+              <section id="bento-grid" className="py-20">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                      <div ref={phoneCardRef} className="bento-card md:col-span-2 p-8 rounded-3xl bg-white/5 backdrop-blur-xl border border-white/10 flex flex-col justify-between">
                           <div>
-                              <BellRing className="w-10 h-10 text-red-500 mb-4 animate-pulse" />
-                              <h3 className="text-2xl font-bold mb-2">Instant SOS Beacon</h3>
-                              <p className="text-gray-400">One-touch emergency alerts that broadcast location and critical data to the nearest response units.</p>
+                              <Shield className="w-10 h-10 text-[#00BFFF] mb-4" />
+                              <h3 className="text-2xl font-bold mb-2">Blockchain Verified ID</h3>
+                              <p className="text-gray-400">Tamper-proof digital identities for every individual, ensuring secure and verifiable information access for authorities.</p>
                           </div>
-                          <div className="w-16 h-16 rounded-full bg-red-500/20 flex items-center justify-center relative group-hover:scale-110 transition-transform">
-                              <div className="w-8 h-8 rounded-full bg-red-500"></div>
+                          <div className="mt-8 flex-grow flex items-center justify-center">
+                              <PhoneMockup />
+                          </div>
+                      </div>
+                      <div ref={aiCardRef} className="bento-card p-8 rounded-3xl bg-white/5 backdrop-blur-xl border border-white/10">
+                          <BrainCircuit className="w-10 h-10 text-[#23D5AB] mb-4" />
+                          <h3 className="text-2xl font-bold mb-2">AI-Powered Detection</h3>
+                          <p className="text-gray-400">Real-time monitoring and anomaly detection to identify potential threats before they escalate.</p>
+                          <div className="mt-8 h-48 text-[#23D5AB]"><NeuralNet /></div>
+                      </div>
+                      <div ref={sosCardRef} className="bento-card p-8 rounded-3xl bg-white/5 backdrop-blur-xl border border-white/10 group cursor-pointer relative overflow-hidden">
+                          <div className="flex justify-between items-start">
+                              <div>
+                                  <BellRing className="w-10 h-10 text-red-500 mb-4 animate-pulse" />
+                                  <h3 className="text-2xl font-bold mb-2">Instant SOS Beacon</h3>
+                                  <p className="text-gray-400">One-touch emergency alerts that broadcast location and critical data to the nearest response units.</p>
+                              </div>
+                              <div className="w-16 h-16 rounded-full bg-red-500/20 flex items-center justify-center relative group-hover:scale-110 transition-transform">
+                                  <div className="w-8 h-8 rounded-full bg-red-500"></div>
+                              </div>
+                          </div>
+                      </div>
+                       <div className="bento-card md:col-span-2 p-8 rounded-3xl bg-white/5 backdrop-blur-xl border border-white/10">
+                          <h3 className="text-2xl font-bold mb-2">Command Center Simulation</h3>
+                          <p className="text-gray-400">Experience the core of Project Suraksha. Select a scenario to see how our system responds to threats in real-time.</p>
+                          <div className="mt-8">
+                            <Select onValueChange={(value) => setSelectedScenario(value)}>
+                              <SelectTrigger className="w-full bg-black/20 border-white/20 ring-offset-black focus:ring-cyan-500">
+                                <SelectValue placeholder="Select a Scenario..." />
+                              </SelectTrigger>
+                              <SelectContent className="bg-black/80 backdrop-blur-lg border-white/20 text-white">
+                                <SelectItem value="trekker">Trekker Off-Route</SelectItem>
+                                <SelectItem value="biker">Biker Enters Restricted Zone</SelectItem>
+                                <SelectItem value="medical">Medical SOS at Pilgrimage Site</SelectItem>
+                              </SelectContent>
+                            </Select>
                           </div>
                       </div>
                   </div>
-                   <div className="bento-card md:col-span-2 p-8 rounded-3xl bg-white/5 backdrop-blur-xl border border-white/10">
-                      <h3 className="text-2xl font-bold mb-2">Command Center Simulation</h3>
-                      <p className="text-gray-400">Experience the core of Project Suraksha. Select a scenario to see how our system responds to threats in real-time.</p>
-                      <div className="mt-8">
-                        <Select onValueChange={(value) => setSelectedScenario(value)}>
-                          <SelectTrigger className="w-full bg-black/20 border-white/20 ring-offset-black focus:ring-cyan-500">
-                            <SelectValue placeholder="Select a Scenario..." />
-                          </SelectTrigger>
-                          <SelectContent className="bg-black/80 backdrop-blur-lg border-white/20 text-white">
-                            <SelectItem value="trekker">Trekker Off-Route</SelectItem>
-                            <SelectItem value="biker">Biker Enters Restricted Zone</SelectItem>
-                            <SelectItem value="medical">Medical SOS at Pilgrimage Site</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                  </div>
-              </div>
-          </section>
-        </main>
-      </div>
+              </section>
+            </main>
+          </div>
+        </>
+      )}
     </div>
   );
 };
