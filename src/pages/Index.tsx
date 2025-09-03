@@ -7,7 +7,7 @@ import Lenis from '@studio-freight/lenis';
 import NeuralNet from '@/components/NeuralNet';
 import CommandCenter from '@/components/CommandCenter';
 import PhoneMockup from '@/components/PhoneMockup';
-import DustFormationEffect from '@/components/DustFormationEffect';
+import Starfield from '@/components/Starfield';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 
@@ -21,30 +21,20 @@ const Index = () => {
   const aiCardRef = useRef<HTMLDivElement>(null);
   const sosCardRef = useRef<HTMLDivElement>(null);
   const [selectedScenario, setSelectedScenario] = useState<string | null>(null);
-  const [isAssembled, setIsAssembled] = useState(false);
   const mainContentRef = useRef<HTMLDivElement>(null);
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
-    // Set the initial state of the UI using GSAP to avoid conflicts with React's render cycle.
-    gsap.set(mainContentRef.current, { opacity: 0, visibility: 'hidden' });
-  }, []);
-
-  const revealUI = () => {
-    if (!mainContentRef.current) return;
-    gsap.set(mainContentRef.current, { visibility: 'visible' });
-
-    const uiTl = gsap.timeline();
-    uiTl.to(mainContentRef.current, { opacity: 1, duration: 2, ease: 'power2.out' });
-    
-    uiTl.from(['.hero-line span'], {
+    gsap.fromTo(mainContentRef.current, { opacity: 0 }, { opacity: 1, duration: 2, delay: 0.5, ease: 'power2.out' });
+    gsap.from(['.hero-line span'], {
         opacity: 0,
         y: 40,
         duration: 1.5,
         stagger: 0.1,
-        ease: 'expo.out'
-    }, "-=1.5");
-  };
+        ease: 'expo.out',
+        delay: 1
+    });
+  }, []);
 
   useEffect(() => {
     if (selectedScenario) {
@@ -57,10 +47,6 @@ const Index = () => {
   }, [selectedScenario]);
 
   useEffect(() => {
-    document.body.style.overflow = isAssembled ? '' : 'hidden';
-
-    if (!isAssembled) return;
-
     const lenis = new Lenis();
     lenisRef.current = lenis;
     function raf(time: number) { lenis.raf(time); requestAnimationFrame(raf); }
@@ -361,13 +347,13 @@ const Index = () => {
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, [isAssembled]);
+  }, []);
 
   return (
     <div ref={mainContainerRef} className="bg-[#0A0A10] text-white font-manrope min-h-screen overflow-x-hidden selection:bg-[#00BFFF] selection:text-black">
       {selectedScenario && <CommandCenter scenario={selectedScenario} onClose={() => setSelectedScenario(null)} />}
       
-      {!isAssembled && <DustFormationEffect onComplete={() => setIsAssembled(true)} onConvergenceStart={revealUI} />}
+      <Starfield />
 
       <div ref={mainContentRef}>
         <div ref={cursorRef} className="fixed top-0 left-0 w-3 h-3 bg-[#00BFFF] rounded-full pointer-events-none z-[9999] -translate-x-1/2 -translate-y-1/2 shadow-[0_0_20px_5px_#00BFFF]"></div>
@@ -399,7 +385,7 @@ const Index = () => {
                           <p className="text-gray-400">Tamper-proof digital identities for every individual, ensuring secure and verifiable information access for authorities.</p>
                       </div>
                       <div className="mt-8 flex-grow flex items-center justify-center">
-                          <PhoneMockup />
+                          <PhoneMockap />
                       </div>
                   </div>
                   <div ref={aiCardRef} className="bento-card p-8 rounded-3xl bg-white/5 backdrop-blur-xl border border-white/10">
