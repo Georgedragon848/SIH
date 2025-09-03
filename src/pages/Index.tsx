@@ -111,9 +111,10 @@ const Index = () => {
             color: 0x00BFFF,
             blending: THREE.AdditiveBlending,
             transparent: true,
-            opacity: 0.8,
+            opacity: 0,
         });
         const particleGlobe = new THREE.Points(geometry, material);
+        particleGlobe.scale.set(0, 0, 0);
         scene.add(particleGlobe);
 
         // Atmosphere
@@ -138,7 +139,14 @@ const Index = () => {
             transparent: true,
         });
         const atmosphere = new THREE.Mesh(atmosphereGeometry, atmosphereMaterial);
+        atmosphere.scale.set(0, 0, 0);
         scene.add(atmosphere);
+
+        // GSAP animation for appearance
+        const globeTl = gsap.timeline({ delay: 0.5 });
+        globeTl.to(particleGlobe.scale, { x: 1, y: 1, z: 1, duration: 2, ease: 'expo.out' })
+          .to(material, { opacity: 0.8, duration: 1.5, ease: 'power2.inOut' }, "<")
+          .to(atmosphere.scale, { x: 1, y: 1, z: 1, duration: 2, ease: 'expo.out' }, "<");
 
         const mouse = { x: 0, y: 0 };
         globeMouseMoveHandler = (event: MouseEvent) => {
@@ -147,20 +155,23 @@ const Index = () => {
         };
         window.addEventListener('mousemove', globeMouseMoveHandler);
 
+        const clock = new THREE.Clock();
         const animate = () => {
             requestAnimationFrame(animate);
-            gsap.to(particleGlobe.rotation, {
-                y: mouse.x * 0.5,
-                x: -mouse.y * 0.3,
-                duration: 2,
-                ease: 'power3.out'
-            });
-            gsap.to(atmosphere.rotation, {
-                y: mouse.x * 0.5,
-                x: -mouse.y * 0.3,
-                duration: 2,
-                ease: 'power3.out'
-            });
+            const elapsedTime = clock.getElapsedTime();
+
+            // Base rotation + mouse influence
+            const targetRotationY = elapsedTime * 0.1 + mouse.x * 0.5;
+            const targetRotationX = -mouse.y * 0.3;
+
+            // Smoothly interpolate to target rotation
+            particleGlobe.rotation.y += (targetRotationY - particleGlobe.rotation.y) * 0.05;
+            particleGlobe.rotation.x += (targetRotationX - particleGlobe.rotation.x) * 0.05;
+            atmosphere.rotation.copy(particleGlobe.rotation);
+
+            // Breathing effect
+            material.size = 0.015 + Math.sin(elapsedTime * 0.8) * 0.002;
+
             renderer.render(scene, camera);
         };
         animate();
