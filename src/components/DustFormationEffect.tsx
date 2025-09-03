@@ -22,18 +22,19 @@ const DustFormationEffect: React.FC<DustFormationEffectProps> = ({ onComplete, o
 
     camera.position.z = 5;
 
-    // Particle Geometry - arranged on the surface of a sphere for an explosive shell effect
+    // Particle Geometry - start as a large, dispersed cloud
     const particleCount = 50000;
     const positions = new Float32Array(particleCount * 3);
-    const radius = 1;
+    const radius = 10; // Start with a larger radius
     for (let i = 0; i < particleCount; i++) {
         const u = Math.random();
         const v = Math.random();
         const theta = 2 * Math.PI * u;
         const phi = Math.acos(2 * v - 1);
-        positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
-        positions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
-        positions[i * 3 + 2] = radius * Math.cos(phi);
+        const r = radius * Math.cbrt(Math.random()); // Distribute particles within the sphere volume
+        positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+        positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+        positions[i * 3 + 2] = r * Math.cos(phi);
     }
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
@@ -45,21 +46,25 @@ const DustFormationEffect: React.FC<DustFormationEffectProps> = ({ onComplete, o
       transparent: true,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
+      opacity: 0, // Start invisible
     });
 
     const particles = new THREE.Points(geometry, material);
-    particles.scale.set(0.01, 0.01, 0.01); // Start very small
     scene.add(particles);
 
     // Animation Loop
+    const clock = new THREE.Clock();
     const animate = () => {
+      const elapsedTime = clock.getElapsedTime();
+      particles.rotation.y = elapsedTime * 0.05; // Slow ambient rotation
       renderer.render(scene, camera);
       requestAnimationFrame(animate);
     };
     animate();
 
-    // GSAP Timeline for the "Iron Man" burst effect
+    // GSAP Timeline for the convergence effect
     const tl = gsap.timeline({
+      delay: 0.5, // A small delay before starting
       onComplete: () => {
         // Clean up Three.js resources
         geometry.dispose();
@@ -69,39 +74,37 @@ const DustFormationEffect: React.FC<DustFormationEffectProps> = ({ onComplete, o
       }
     });
 
-    // Start revealing the UI early for a seamless transition
-    tl.add(() => onConvergenceStart(), 0.3);
-
-    // Phase 1: A quick, bright flash from the center.
-    tl.fromTo(material, 
-        { opacity: 0, color: '#ffffff' }, 
-        { opacity: 1, duration: 0.2, ease: 'power2.out' }
-    );
-
-    // Phase 2: The explosion. Particles scale up rapidly and fade out.
-    tl.to(particles.scale, { 
-        x: 15, 
-        y: 15, 
-        z: 15, 
-        duration: 2, 
-        ease: 'expo.out' 
-    }, 0);
-
-    // Add chaotic rotation during the burst
-    tl.to(particles.rotation, {
-        x: Math.random() * Math.PI * 4,
-        y: Math.random() * Math.PI * 4,
-        z: Math.random() * Math.PI * 4,
+    // Phase 1: Particles fade into existence
+    tl.to(material, {
+        opacity: 0.7,
         duration: 2,
         ease: 'power2.out'
-    }, 0);
+    });
 
-    // Phase 3: Fade out the particles towards the end of the explosion
-    tl.to(material, { 
-        opacity: 0, 
-        duration: 1.5, 
-        ease: 'power3.in' 
-    }, ">-1.5");
+    // Start revealing the UI as particles begin to converge
+    tl.add(() => onConvergenceStart(), "-=1.5");
+
+    // Phase 2: Particles converge towards the center
+    tl.to(particles.scale, {
+        x: 0.001,
+        y: 0.001,
+        z: 0.001,
+        duration: 2.5,
+        ease: 'power3.in'
+    }, "-=0.5");
+
+    // Phase 3: As they converge, create a bright flash and then fade
+    tl.to(material, {
+        color: '#ffffff', // Flash to white
+        duration: 1,
+        ease: 'power2.in'
+    }, "<+=1");
+
+    tl.to(material, {
+        opacity: 0,
+        duration: 1,
+        ease: 'power2.in'
+    }, "<+=0.5");
 
 
     // Handle window resize
