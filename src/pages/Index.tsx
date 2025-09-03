@@ -94,7 +94,7 @@ const Index = () => {
         renderer.setPixelRatio(window.devicePixelRatio);
         container.appendChild(renderer.domElement);
 
-        const globeRadius = 2.2;
+        const globeRadius = 2.8;
 
         // Custom Shaders for the "Legendary" effect
         const vertexShader = `
@@ -408,7 +408,7 @@ const Index = () => {
 
         <main className="relative z-10 px-6 md:px-12 lg:px-24">
           <section className="min-h-screen flex flex-col items-center justify-center text-center relative">
-            <div ref={globeRef} className="absolute inset-0 z-[-1] opacity-50"></div>
+            <div ref={globeRef} className="absolute inset-0 z-[-1] opacity-75"></div>
             <h1 className="text-4xl md:text-6xl lg:text-8xl font-extrabold tracking-tighter">
               <div className="hero-line overflow-hidden pb-2"><span className="inline-block">Predictive Safety.</span></div>
               <div className="hero-line overflow-hidden pb-2"><span className="inline-block">Proactive Response.</span></div>
