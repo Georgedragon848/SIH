@@ -7,7 +7,6 @@ import Lenis from '@studio-freight/lenis';
 import NeuralNet from '@/components/NeuralNet';
 import CommandCenter from '@/components/CommandCenter';
 import PhoneMockup from '@/components/PhoneMockup';
-import DustFormationEffect from '@/components/DustFormationEffect';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 
@@ -21,49 +20,36 @@ const Index = () => {
   const aiCardRef = useRef<HTMLDivElement>(null);
   const sosCardRef = useRef<HTMLDivElement>(null);
   const [selectedScenario, setSelectedScenario] = useState<string | null>(null);
-  const [isAssembled, setIsAssembled] = useState(false);
   const mainContentRef = useRef<HTMLDivElement>(null);
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
-    gsap.set(mainContentRef.current, { opacity: 0, visibility: 'hidden' });
-  }, []);
-
-  const revealUI = () => {
-    if (!mainContentRef.current) return;
-    gsap.set(mainContentRef.current, { visibility: 'visible' });
-
-    const uiTl = gsap.timeline();
-    uiTl.fromTo(mainContentRef.current, 
-        { opacity: 0, scale: 0.9 }, 
-        { opacity: 1, scale: 1, duration: 2.5, ease: 'power3.out' }
+    // Initial animations for content
+    gsap.fromTo(mainContentRef.current, 
+        { opacity: 0 }, 
+        { opacity: 1, duration: 2, ease: 'power2.out' }
     );
-    
-    uiTl.from(['.hero-line span'], {
+    gsap.from(['.hero-line span'], {
         opacity: 0,
         y: 40,
         duration: 1.5,
         stagger: 0.1,
-        ease: 'expo.out'
-    }, "-=2.0");
-  };
+        ease: 'expo.out',
+        delay: 0.5
+    });
+  }, []);
 
   useEffect(() => {
     if (selectedScenario) {
         lenisRef.current?.stop();
         document.body.style.overflow = 'hidden';
-    } else if (isAssembled) {
+    } else {
         lenisRef.current?.start();
         document.body.style.overflow = '';
     }
-  }, [selectedScenario, isAssembled]);
+  }, [selectedScenario]);
 
   useEffect(() => {
-    if (!isAssembled) {
-      document.body.style.overflow = 'hidden';
-      return;
-    }
-
     const lenis = new Lenis();
     lenisRef.current = lenis;
     function raf(time: number) { lenis.raf(time); requestAnimationFrame(raf); }
@@ -364,18 +350,14 @@ const Index = () => {
       if (lenis) lenis.destroy();
       lenisRef.current = null;
     };
-  }, [isAssembled]);
+  }, []);
 
   return (
-    <div ref={mainContainerRef} className="bg-[#0A0A10] text-white font-manrope min-h-screen overflow-x-hidden selection:bg-[#00BFFF] selection:text-black">
+    <div ref={mainContainerRef} className="bg-[#0A0A10] text-white font-manrope min-h-screen overflow-x-hidden selection:bg-[#0A0A10] selection:text-black">
       {selectedScenario && <CommandCenter scenario={selectedScenario} onClose={() => setSelectedScenario(null)} />}
       
-      {!isAssembled && <DustFormationEffect onComplete={() => setIsAssembled(true)} onConvergenceStart={revealUI} />}
-
       <div ref={mainContentRef}>
-        {isAssembled && (
-            <div ref={cursorRef} className="fixed top-0 left-0 w-3 h-3 bg-[#00BFFF] rounded-full pointer-events-none z-[9999] -translate-x-1/2 -translate-y-1/2 shadow-[0_0_20px_5px_#00BFFF]"></div>
-        )}
+        <div ref={cursorRef} className="fixed top-0 left-0 w-3 h-3 bg-[#00BFFF] rounded-full pointer-events-none z-[9999] -translate-x-1/2 -translate-y-1/2 shadow-[0_0_20px_5px_#00BFFF]"></div>
         <div className="absolute top-0 left-0 w-full h-full overflow-hidden z-0">
           <div className="absolute -top-1/4 -left-1/4 w-1/2 h-1/2 bg-gradient-radial from-[#00BFFF]/30 to-transparent to-70% animate-[pulse_10s_cubic-bezier(0.4,0,0.6,1)_infinite]"></div>
           <div className="absolute -bottom-1/4 -right-1/4 w-1/2 h-1/2 bg-gradient-radial from-[#23D5AB]/30 to-transparent to-70% animate-[pulse_12s_cubic-bezier(0.4,0,6,1)_infinite_0.5s]"></div>
