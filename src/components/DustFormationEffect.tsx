@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import * as THREE from 'three';
 import { gsap } from 'gsap';
 
 interface DustFormationEffectProps {
@@ -9,106 +10,85 @@ const DustFormationEffect: React.FC<DustFormationEffectProps> = ({ onComplete })
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
+    if (!canvasRef.current) return;
+
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    camera.position.z = 5;
 
+    // Particle Geometry
+    const particleCount = 50000;
+    const positions = new Float32Array(particleCount * 3);
+    for (let i = 0; i < particleCount * 3; i++) {
+      positions[i] = (Math.random() - 0.5) * 20;
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+    // Particle Material
+    const material = new THREE.PointsMaterial({
+      size: 0.02,
+      color: 0x00BFFF,
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+
+    const particles = new THREE.Points(geometry, material);
+    scene.add(particles);
+
+    // Animation Loop
     let animationFrameId: number;
-    const particles: Particle[] = [];
-    const numParticles = 500;
-
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-
-    class Particle {
-      x: number;
-      y: number;
-      size: number;
-      speedX: number;
-      speedY: number;
-      color: string;
-      opacity: number;
-
-      constructor() {
-        this.x = canvas.width / 2;
-        this.y = canvas.height / 2;
-        this.size = Math.random() * 2 + 0.5;
-        const angle = Math.random() * Math.PI * 2;
-        const speed = Math.random() * 4 + 1;
-        this.speedX = Math.cos(angle) * speed;
-        this.speedY = Math.sin(angle) * speed;
-        this.color = `rgba(200, 220, 255, ${Math.random() * 0.5 + 0.5})`;
-        this.opacity = 1;
-      }
-
-      update() {
-        this.x += this.speedX;
-        this.y += this.speedY;
-        this.opacity -= 0.01;
-        if (this.opacity < 0) this.opacity = 0;
-      }
-
-      draw() {
-        if (!ctx) return;
-        ctx.globalAlpha = this.opacity;
-        ctx.fillStyle = this.color;
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    function init() {
-      for (let i = 0; i < numParticles; i++) {
-        particles.push(new Particle());
-      }
-    }
-
-    function animate() {
-      if (!ctx) return;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      particles.forEach((p, index) => {
-        p.update();
-        p.draw();
-        if (p.opacity <= 0) {
-          particles.splice(index, 1);
-        }
-      });
+    const clock = new THREE.Clock();
+    const animate = () => {
+      const elapsedTime = clock.getElapsedTime();
+      particles.rotation.y = elapsedTime * 0.1;
+      renderer.render(scene, camera);
       animationFrameId = requestAnimationFrame(animate);
-    }
-
-    init();
+    };
     animate();
 
+    // GSAP Timeline for the effect
+    const tl = gsap.timeline({
+      onComplete: () => {
+        // Clean up Three.js resources
+        geometry.dispose();
+        material.dispose();
+        renderer.dispose();
+        onComplete();
+      }
+    });
+
+    // Phase 1: Particles form from nothing
+    tl.from(material, { opacity: 0, duration: 2, ease: 'power2.inOut' });
+    // Phase 2: Particles swirl and then shoot away
+    tl.to(particles.rotation, { y: Math.PI * 2, duration: 3, ease: 'power2.inOut' }, "-=1.5");
+    tl.to(particles.scale, { x: 10, y: 10, z: 10, duration: 2, ease: 'expo.in' }, "-=1.5");
+    tl.to(material, { opacity: 0, duration: 1.5, ease: 'expo.in' }, "<");
+
+
+    // Handle window resize
     const handleResize = () => {
-      if (!canvas) return;
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     };
     window.addEventListener('resize', handleResize);
 
-    const timeoutId = setTimeout(() => {
-      gsap.to(canvas, {
-        opacity: 0,
-        duration: 0.5,
-        onComplete: () => {
-          onComplete();
-          cancelAnimationFrame(animationFrameId);
-          window.removeEventListener('resize', handleResize);
-        }
-      });
-    }, 2500); // Effect duration
-
     return () => {
-      cancelAnimationFrame(animationFrameId);
-      clearTimeout(timeoutId);
       window.removeEventListener('resize', handleResize);
+      cancelAnimationFrame(animationFrameId);
+      tl.kill();
     };
   }, [onComplete]);
 
-  return <canvas ref={canvasRef} className="fixed top-0 left-0 w-full h-full z-[10000] bg-[#0A0A10]" />;
+  return <canvas ref={canvasRef} className="fixed top-0 left-0 w-full h-full z-[10000]" />;
 };
 
 export default DustFormationEffect;
