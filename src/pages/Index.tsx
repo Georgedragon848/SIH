@@ -8,11 +8,13 @@ import NeuralNet from '@/components/NeuralNet';
 import CommandCenter from '@/components/CommandCenter';
 import PhoneMockup from '@/components/PhoneMockup';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import DustFormationEffect from '@/components/DustFormationEffect';
 
 
 gsap.registerPlugin(ScrollTrigger);
 
 const Index = () => {
+  const [isLoading, setIsLoading] = useState(true);
   const mainContainerRef = useRef<HTMLDivElement>(null);
   const cursorRef = useRef<HTMLDivElement>(null);
   const globeRef = useRef<HTMLDivElement>(null);
@@ -24,6 +26,8 @@ const Index = () => {
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
+    if (isLoading) return;
+
     // Initial animations for content
     gsap.fromTo(mainContentRef.current, 
         { opacity: 0 }, 
@@ -37,7 +41,7 @@ const Index = () => {
         ease: 'expo.out',
         delay: 0.5
     });
-  }, []);
+  }, [isLoading]);
 
   useEffect(() => {
     if (selectedScenario) {
@@ -50,6 +54,8 @@ const Index = () => {
   }, [selectedScenario]);
 
   useEffect(() => {
+    if (isLoading) return;
+
     const lenis = new Lenis();
     lenisRef.current = lenis;
     function raf(time: number) { lenis.raf(time); requestAnimationFrame(raf); }
@@ -350,7 +356,11 @@ const Index = () => {
       if (lenis) lenis.destroy();
       lenisRef.current = null;
     };
-  }, []);
+  }, [isLoading]);
+
+  if (isLoading) {
+    return <DustFormationEffect onComplete={() => setIsLoading(false)} />;
+  }
 
   return (
     <div ref={mainContainerRef} className="bg-[#0A0A10] text-white font-manrope min-h-screen overflow-x-hidden selection:bg-[#0A0A10] selection:text-black">
