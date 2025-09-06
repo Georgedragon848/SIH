@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 import DustFormationEffect from '../components/DustFormationEffect';
 
 const Index = () => {
@@ -24,6 +25,34 @@ const Index = () => {
     }
   }, [loading]);
 
+  // Animation variants for the container
+  const sentenceVariants = {
+    hidden: { opacity: 1 },
+    visible: {
+      opacity: 1,
+      transition: {
+        delay: 0.5,
+        staggerChildren: 0.08,
+      },
+    },
+  };
+
+  // Animation variants for each word
+  const wordVariants = {
+    hidden: { y: 100, opacity: 0 },
+    visible: {
+      y: 0,
+      opacity: 1,
+      transition: {
+        duration: 0.8,
+        ease: [0.6, 0.01, 0.05, 0.95] as const,
+      },
+    },
+  };
+
+  const line = "Absolute Peace of Mind.";
+  const words = line.split(" ");
+
   return (
     <div className="bg-[#030014] min-h-screen text-white font-sans">
       {loading && <DustFormationEffect onComplete={() => setLoading(false)} />}
@@ -34,11 +63,22 @@ const Index = () => {
             <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tighter leading-tight md:leading-tight">
               <div className="hero-line overflow-hidden pb-2"><span className="inline-block">Real-time Threat Detection.</span></div>
               <div className="hero-line overflow-hidden pb-2"><span className="inline-block">Proactive Response.</span></div>
-              <div className="hero-line overflow-hidden">
-                <span className="inline-block text-transparent bg-clip-text bg-gradient-to-r from-[#00BFFF] to-[#23D5AB] md:text-5xl lg:text-6xl">
-                  Absolute Peace of Mind.
-                </span>
-              </div>
+              <motion.div
+                className="hero-line overflow-hidden"
+                variants={sentenceVariants}
+                initial="hidden"
+                animate="visible"
+              >
+                {words.map((word, index) => (
+                  <motion.span
+                    key={index}
+                    variants={wordVariants}
+                    className="inline-block text-transparent bg-clip-text bg-gradient-to-r from-[#00BFFF] to-[#23D5AB] md:text-5xl lg:text-6xl mr-3"
+                  >
+                    {word}
+                  </motion.span>
+                ))}
+              </motion.div>
             </h1>
             <p className="mt-8 max-w-2xl mx-auto text-lg md:text-xl text-gray-400">
               Project Suraksha leverages next-generation technology to create a proactive safety net for citizens and tourists in Uttarakhand.
