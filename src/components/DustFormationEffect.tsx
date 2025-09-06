@@ -19,17 +19,18 @@ const DustFormationEffect: React.FC<DustFormationEffectProps> = ({ onComplete })
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-    camera.position.z = 8; // Pull camera back slightly to see the whole lock
+    camera.position.z = 8;
 
     // --- Particle Geometry Setup ---
-    const particleCount = 50000;
+    const particleCount = 60000;
     const targetPositions = new Float32Array(particleCount * 3);
     const randomPositions = new Float32Array(particleCount * 3);
 
     // --- Generate points for the lock shape ---
-    const bodyWidth = 3.0;
-    const bodyHeight = 2.5;
-    const shackleRadius = bodyWidth / 2;
+    const bodyWidth = 3.2;
+    const bodyHeight = 2.6;
+    const bodyCornerRadius = 0.4;
+    const shackleRadius = bodyWidth / 2.1;
     const shackleCenterY = bodyHeight / 2;
     const bodyBottomY = shackleCenterY - bodyHeight;
     const depth = 0.5;
@@ -49,7 +50,7 @@ const DustFormationEffect: React.FC<DustFormationEffectProps> = ({ onComplete })
 
     // 1. Shackle (semi-circle outline)
     for (let i = 0; i < shackleParticles; i++) {
-      const angle = Math.PI * Math.random();
+      const angle = Math.PI * (0.05 + Math.random() * 0.9); // Keep ends from touching body
       addParticle(
         shackleRadius * Math.cos(angle),
         shackleCenterY + shackleRadius * Math.sin(angle),
@@ -57,7 +58,7 @@ const DustFormationEffect: React.FC<DustFormationEffectProps> = ({ onComplete })
       );
     }
 
-    // 2. Solid Body with Keyhole cutout
+    // 2. Solid Body with rounded corners and keyhole cutout
     const keyholeRadius = 0.3;
     const keyholeCircleY = 0.1;
     const keyholeRectWidth = 0.2;
@@ -65,29 +66,48 @@ const DustFormationEffect: React.FC<DustFormationEffectProps> = ({ onComplete })
     const keyholeRectTopY = keyholeCircleY - keyholeRadius;
     const keyholeRectBottomY = keyholeRectTopY - keyholeRectHeight;
 
+    const bodyHalfW = bodyWidth / 2;
+    const bodyHalfH = bodyHeight / 2;
+    const bodyCenterX = 0;
+    const bodyCenterY = bodyBottomY + bodyHalfH;
+    const cornerX = bodyHalfW - bodyCornerRadius;
+    const cornerY = bodyHalfH - bodyCornerRadius;
+
     for (let i = 0; i < bodyParticles; i++) {
         let x, y, z;
-        let inKeyhole = true;
+        let isValidPoint = false;
         
-        // Keep generating points until we find one that is NOT in the keyhole
-        while(inKeyhole) {
+        while(!isValidPoint) {
             x = (Math.random() - 0.5) * bodyWidth;
             y = bodyBottomY + Math.random() * bodyHeight;
             z = (Math.random() - 0.5) * depth;
 
-            // Check if the point is in the circular part of the keyhole
-            const inCircle = Math.sqrt(x*x + (y-keyholeCircleY)*(y-keyholeCircleY)) < keyholeRadius;
+            // Check if point is inside the rounded rectangle
+            const px = x - bodyCenterX;
+            const py = y - bodyCenterY;
+            let isInsideBody = false;
+            if (Math.abs(px) < cornerX || Math.abs(py) < cornerY) {
+                isInsideBody = true;
+            } else {
+                const dx = Math.abs(px) - cornerX;
+                const dy = Math.abs(py) - cornerY;
+                if (dx*dx + dy*dy < bodyCornerRadius*bodyCornerRadius) {
+                    isInsideBody = true;
+                }
+            }
 
-            // Check if the point is in the rectangular part of the keyhole
-            const inRectangle = Math.abs(x) < keyholeRectWidth / 2 && y < keyholeRectTopY && y > keyholeRectBottomY;
-
-            if (!inCircle && !inRectangle) {
-                inKeyhole = false;
+            if (isInsideBody) {
+                // Check if the point is inside the keyhole (and should be excluded)
+                const inCircle = Math.sqrt(x*x + (y-keyholeCircleY)*(y-keyholeCircleY)) < keyholeRadius;
+                const inRectangle = Math.abs(x) < keyholeRectWidth / 2 && y < keyholeRectTopY && y > keyholeRectBottomY;
+                
+                if (!inCircle && !inRectangle) {
+                    isValidPoint = true;
+                }
             }
         }
         addParticle(x!, y!, z!);
     }
-
 
     // --- Generate random starting positions ---
     for (let i = 0; i < particleCount * 3; i++) {
