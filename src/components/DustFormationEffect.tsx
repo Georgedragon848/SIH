@@ -32,7 +32,6 @@ const DustFormationEffect: React.FC<DustFormationEffectProps> = ({ onComplete })
     const shackleRadius = bodyWidth / 2;
     const shackleCenterY = bodyHeight / 2;
     const bodyBottomY = shackleCenterY - bodyHeight;
-    const bodyHalfWidth = bodyWidth / 2;
     const depth = 0.5;
 
     let particleIndex = 0;
@@ -45,12 +44,10 @@ const DustFormationEffect: React.FC<DustFormationEffectProps> = ({ onComplete })
       particleIndex++;
     };
 
-    const shackleParticles = Math.floor(particleCount * 0.4);
-    const leftEdgeParticles = Math.floor(particleCount * 0.2);
-    const rightEdgeParticles = Math.floor(particleCount * 0.2);
-    const bottomEdgeParticles = particleCount - shackleParticles - leftEdgeParticles - rightEdgeParticles;
+    const shackleParticles = Math.floor(particleCount * 0.3);
+    const bodyParticles = particleCount - shackleParticles;
 
-    // 1. Shackle (semi-circle)
+    // 1. Shackle (semi-circle outline)
     for (let i = 0; i < shackleParticles; i++) {
       const angle = Math.PI * Math.random();
       addParticle(
@@ -59,18 +56,38 @@ const DustFormationEffect: React.FC<DustFormationEffectProps> = ({ onComplete })
         (Math.random() - 0.5) * depth
       );
     }
-    // 2. Left edge
-    for (let i = 0; i < leftEdgeParticles; i++) {
-      addParticle(-bodyHalfWidth, bodyBottomY + Math.random() * bodyHeight, (Math.random() - 0.5) * depth);
+
+    // 2. Solid Body with Keyhole cutout
+    const keyholeRadius = 0.3;
+    const keyholeCircleY = 0.1;
+    const keyholeRectWidth = 0.2;
+    const keyholeRectHeight = 0.7;
+    const keyholeRectTopY = keyholeCircleY - keyholeRadius;
+    const keyholeRectBottomY = keyholeRectTopY - keyholeRectHeight;
+
+    for (let i = 0; i < bodyParticles; i++) {
+        let x, y, z;
+        let inKeyhole = true;
+        
+        // Keep generating points until we find one that is NOT in the keyhole
+        while(inKeyhole) {
+            x = (Math.random() - 0.5) * bodyWidth;
+            y = bodyBottomY + Math.random() * bodyHeight;
+            z = (Math.random() - 0.5) * depth;
+
+            // Check if the point is in the circular part of the keyhole
+            const inCircle = Math.sqrt(x*x + (y-keyholeCircleY)*(y-keyholeCircleY)) < keyholeRadius;
+
+            // Check if the point is in the rectangular part of the keyhole
+            const inRectangle = Math.abs(x) < keyholeRectWidth / 2 && y < keyholeRectTopY && y > keyholeRectBottomY;
+
+            if (!inCircle && !inRectangle) {
+                inKeyhole = false;
+            }
+        }
+        addParticle(x!, y!, z!);
     }
-    // 3. Right edge
-    for (let i = 0; i < rightEdgeParticles; i++) {
-      addParticle(bodyHalfWidth, bodyBottomY + Math.random() * bodyHeight, (Math.random() - 0.5) * depth);
-    }
-    // 4. Bottom edge
-    for (let i = 0; i < bottomEdgeParticles; i++) {
-      addParticle((Math.random() - 0.5) * bodyWidth, bodyBottomY, (Math.random() - 0.5) * depth);
-    }
+
 
     // --- Generate random starting positions ---
     for (let i = 0; i < particleCount * 3; i++) {
