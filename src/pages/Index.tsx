@@ -1,101 +1,361 @@
-import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
-import DustFormationEffect from '../components/DustFormationEffect';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import Lenis from '@studio-freight/lenis';
+import { Share2, User, Shield, Wifi, BatteryFull, MapPin, Cpu, LockKeyhole, Siren, BarChart, Clock, X } from 'lucide-react';
 
+gsap.registerPlugin(ScrollTrigger);
+
+// --- DATA FOR SIMULATION ---
+const scenarios = {
+  trekker: { title: "Trekker Off-Route", threat: "Moderate", threatColor: "text-yellow-400", data: { vitals: 88, identity: "Verified", signal: 76, responseTime: 12, agents: 4 } },
+  biker: { title: "Restricted Zone Entry", threat: "High", threatColor: "text-orange-400", data: { vitals: 95, identity: "Verified", signal: 92, responseTime: 5, agents: 8 } },
+  medical: { title: "Medical SOS", threat: "Critical", threatColor: "text-red-400", data: { vitals: 62, identity: "Verified", signal: 45, responseTime: 2, agents: 12 } },
+};
+
+// --- MAIN PAGE COMPONENT ---
 const Index = () => {
   const [loading, setLoading] = useState(true);
-  const [showContent, setShowContent] = useState(false);
+  const [simulation, setSimulation] = useState<{ isOpen: boolean; scenario: keyof typeof scenarios | null }>({ isOpen: false, scenario: null });
 
+  // --- SMOOTH SCROLL & CURSOR ---
   useEffect(() => {
-    // Simulate loading time
-    const timer = setTimeout(() => {
-      setLoading(false);
-    }, 5500); // Corresponds to the animation duration in DustFormationEffect
+    const lenis = new Lenis();
+    function raf(time: number) {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    }
+    requestAnimationFrame(raf);
 
-    return () => clearTimeout(timer);
+    const cursor = document.getElementById('custom-cursor');
+    const moveCursor = (e: MouseEvent) => {
+      gsap.to(cursor, { duration: 0.3, x: e.clientX, y: e.clientY, ease: 'power3.out' });
+    };
+    window.addEventListener('mousemove', moveCursor);
+
+    return () => {
+      lenis.destroy();
+      window.removeEventListener('mousemove', moveCursor);
+    };
   }, []);
 
-  useEffect(() => {
-    if (!loading) {
-      // Delay showing content to allow fade out of canvas
-      const timer = setTimeout(() => {
-        setShowContent(true);
-      }, 500); // Should be less than the fade-out duration
-      return () => clearTimeout(timer);
-    }
-  }, [loading]);
-
-  // Animation variants for the container
-  const sentenceVariants = {
-    hidden: { opacity: 1 },
-    visible: {
-      opacity: 1,
-      transition: {
-        delay: 0.5,
-        staggerChildren: 0.08,
-      },
-    },
+  const openSimulation = (scenario: keyof typeof scenarios) => {
+    setSimulation({ isOpen: true, scenario });
   };
 
-  // Animation variants for each word
-  const wordVariants = {
-    hidden: { y: 100, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: {
-        duration: 0.8,
-        ease: [0.6, 0.01, 0.05, 0.95] as const,
-      },
-    },
+  const closeSimulation = () => {
+    setSimulation({ isOpen: false, scenario: simulation.scenario });
   };
 
-  const line = "Absolute Peace of Mind.";
-  const words = line.split(" ");
+  if (loading) {
+    return <Preloader onComplete={() => setLoading(false)} />;
+  }
 
   return (
-    <div className="bg-[#030014] min-h-screen text-white font-sans">
-      {loading && <DustFormationEffect onComplete={() => setLoading(false)} />}
-      
-      {showContent && (
-        <main className="container mx-auto px-4 pt-24 md:pt-32">
-          <div className="text-center">
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tighter leading-tight md:leading-tight">
-              <div className="hero-line overflow-hidden pb-2"><span className="inline-block">Real-time Threat Detection.</span></div>
-              <div className="hero-line overflow-hidden pb-2"><span className="inline-block">Proactive Response.</span></div>
-              <motion.div
-                className="hero-line overflow-hidden"
-                variants={sentenceVariants}
-                initial="hidden"
-                animate="visible"
-              >
-                {words.map((word, index) => (
-                  <motion.span
-                    key={index}
-                    variants={wordVariants}
-                    className="inline-block text-transparent bg-clip-text bg-gradient-to-r from-[#00BFFF] to-[#23D5AB] md:text-5xl lg:text-6xl mr-3"
-                  >
-                    {word}
-                  </motion.span>
-                ))}
-              </motion.div>
-            </h1>
-            <p className="mt-8 max-w-2xl mx-auto text-lg md:text-xl text-gray-400">
-              Project Suraksha leverages next-generation technology to create a proactive safety net for citizens and tourists in Uttarakhand.
-            </p>
-            <div className="mt-10 flex justify-center gap-4">
-              <button className="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-8 rounded-full transition-all duration-300 transform hover:scale-105">
-                Get Started
-              </button>
-              <button className="border border-gray-600 hover:bg-gray-800 text-gray-300 font-semibold py-3 px-8 rounded-full transition-all duration-300 transform hover:scale-105">
-                Learn More
-              </button>
-            </div>
-          </div>
-        </main>
-      )}
-    </div>
+    <>
+      <div id="custom-cursor" className="fixed top-0 left-0 w-4 h-4 bg-cyan-400 rounded-full pointer-events-none z-[9999] -translate-x-1/2 -translate-y-1/2 mix-blend-difference"></div>
+      <div className="bg-[#0A0A10] text-white font-manrope">
+        <AuroraBackground />
+        <HeroGlobe />
+        <BentoGrid onSimulate={openSimulation} />
+        <TechDiagrams />
+        {simulation.isOpen && simulation.scenario && (
+          <CommandCenterModal scenario={scenarios[simulation.scenario]} onClose={closeSimulation} />
+        )}
+      </div>
+    </>
   );
+};
+
+// --- SUB-COMPONENTS (SELF-CONTAINED) ---
+
+const Preloader = ({ onComplete }: { onComplete: () => void }) => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    if (!canvasRef.current) return;
+    const canvas = canvasRef.current;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.z = 5;
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    const geometry = new THREE.IcosahedronGeometry(1.5, 6);
+    const material = new THREE.PointsMaterial({ size: 0.015, color: 0x00BFFF });
+    const particles = new THREE.Points(geometry, material);
+    scene.add(particles);
+
+    gsap.fromTo(particles.rotation, { y: -Math.PI / 2 }, { y: Math.PI / 2, duration: 4, ease: 'power2.inOut' });
+    gsap.fromTo(particles.scale, { x: 0, y: 0, z: 0 }, { x: 1, y: 1, z: 1, duration: 2.5, ease: 'expo.out' });
+
+    const tl = gsap.timeline({ delay: 3, onComplete });
+    tl.to(particles.scale, { x: 0, y: 0, z: 0, duration: 1.5, ease: 'expo.in' });
+    tl.to(canvas, { opacity: 0, duration: 1 }, "-=1");
+
+    const animate = () => {
+      requestAnimationFrame(animate);
+      renderer.render(scene, camera);
+    };
+    animate();
+
+    const handleResize = () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [onComplete]);
+
+  return <canvas ref={canvasRef} className="fixed top-0 left-0 w-full h-full z-[10000]" />;
+};
+
+const AuroraBackground = () => (
+  <div className="fixed top-0 left-0 w-full h-full overflow-hidden z-[-1] pointer-events-none">
+    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-gradient-radial from-cyan-500/20 via-blue-500/10 to-transparent to-70% animate-[spin_20s_linear_infinite]"></div>
+    <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-gradient-radial from-blue-500/20 to-transparent to-70% animate-[spin_25s_linear_infinite_reverse]"></div>
+  </div>
+);
+
+const HeroGlobe = () => {
+  const mountRef = useRef<HTMLDivElement>(null);
+  const sceneRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!mountRef.current || !sceneRef.current) return;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.z = 2.5;
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    mountRef.current.appendChild(renderer.domElement);
+
+    const sphere = new THREE.Mesh(
+      new THREE.SphereGeometry(1, 64, 64),
+      new THREE.MeshStandardMaterial({ color: 0x00BFFF, wireframe: true })
+    );
+    scene.add(sphere);
+    
+    const light = new THREE.DirectionalLight(0xffffff, 2);
+    light.position.set(5, 3, 5);
+    scene.add(light);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.enablePan = false;
+    controls.enableZoom = false;
+
+    const animate = () => {
+      requestAnimationFrame(animate);
+      sphere.rotation.y += 0.0005;
+      controls.update();
+      renderer.render(scene, camera);
+    };
+    animate();
+
+    gsap.timeline({
+      scrollTrigger: {
+        trigger: sceneRef.current,
+        start: "top top",
+        end: "bottom top",
+        scrub: true,
+      }
+    }).to(camera.position, { z: 1.5, y: 0.5 });
+
+    gsap.from(".hero-text-line span", {
+        y: 100,
+        opacity: 0,
+        stagger: 0.1,
+        duration: 1,
+        ease: 'expo.out',
+        delay: 0.5
+    });
+
+    const handleResize = () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  return (
+    <section ref={sceneRef} className="h-screen relative flex items-center justify-center">
+      <div ref={mountRef} className="absolute top-0 left-0 w-full h-full"></div>
+      <div className="z-10 text-center pointer-events-none">
+        <h1 className="text-4xl md:text-6xl font-bold tracking-tighter">
+          <div className="hero-text-line overflow-hidden"><span className="inline-block">Predictive Safety.</span></div>
+          <div className="hero-text-line overflow-hidden"><span className="inline-block">Proactive Response.</span></div>
+          <div className="hero-text-line overflow-hidden"><span className="inline-block text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">Absolute Peace of Mind.</span></div>
+        </h1>
+      </div>
+    </section>
+  );
+};
+
+const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenarios) => void }) => {
+    const gridRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        gsap.from(gridRef.current!.children, {
+            opacity: 0,
+            y: 50,
+            stagger: 0.1,
+            duration: 0.8,
+            ease: 'expo.out',
+            scrollTrigger: {
+                trigger: gridRef.current,
+                start: 'top 80%',
+            }
+        });
+    }, []);
+
+    return (
+        <section ref={gridRef} className="max-w-7xl mx-auto p-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="md:col-span-2 p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md flex flex-col justify-between">
+                <h3 className="text-2xl font-bold">Blockchain Digital ID</h3>
+                <p className="text-gray-400">A secure, verifiable identity for every citizen and tourist, stored on a decentralized ledger.</p>
+                <div className="mt-4 flex items-center justify-center">
+                    <div className="w-48 h-96 bg-gray-800 rounded-3xl p-2 flex items-center justify-center">
+                        <div className="w-full h-full bg-[#0A0A10] rounded-2xl flex flex-col items-center p-4 gap-4">
+                            <User className="w-16 h-16 text-cyan-400"/>
+                            <p className="font-bold">Aarav Sharma</p>
+                            <div className="w-full h-16 bg-white/10 rounded-lg flex items-center justify-center"><Shield className="w-8 h-8 text-green-400"/></div>
+                            <div className="flex justify-between w-full text-xs"><Wifi/><BatteryFull/></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div className="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md flex flex-col justify-center items-center text-center">
+                <Cpu className="w-16 h-16 text-cyan-400 mb-4"/>
+                <h3 className="text-2xl font-bold">AI Threat Detection</h3>
+                <p className="text-gray-400 mt-2">Real-time analysis of geolocation and biometric data to predict and prevent potential threats.</p>
+            </div>
+            <div className="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md flex flex-col justify-center items-center text-center">
+                <LockKeyhole className="w-16 h-16 text-cyan-400 mb-4"/>
+                <h3 className="text-2xl font-bold">Decentralized & Secure</h3>
+                <p className="text-gray-400 mt-2">Your data is yours. Built on a private blockchain for ultimate privacy and security.</p>
+            </div>
+            <div className="md:col-span-2 p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md">
+                <h3 className="text-2xl font-bold">Command Center Simulation</h3>
+                <p className="text-gray-400 mb-4">Experience how our system responds to real-world scenarios. Click to simulate an event.</p>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <button onClick={() => onSimulate('trekker')} className="p-4 rounded-lg bg-yellow-500/10 hover:bg-yellow-500/20 transition-colors">Trekker Off-Route</button>
+                    <button onClick={() => onSimulate('biker')} className="p-4 rounded-lg bg-orange-500/10 hover:bg-orange-500/20 transition-colors">Restricted Zone</button>
+                    <button onClick={() => onSimulate('medical')} className="p-4 rounded-lg bg-red-500/10 hover:bg-red-500/20 transition-colors">Medical SOS</button>
+                </div>
+            </div>
+        </section>
+    );
+};
+
+const TechDiagrams = () => {
+    const sectionRef = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        gsap.from(sectionRef.current!.querySelectorAll('.tech-card'), {
+            opacity: 0,
+            y: 50,
+            stagger: 0.2,
+            scrollTrigger: {
+                trigger: sectionRef.current,
+                start: 'top 80%',
+            }
+        });
+    }, []);
+    return (
+        <section ref={sectionRef} className="max-w-7xl mx-auto p-8 mt-16">
+            <h2 className="text-4xl font-bold text-center mb-12">Core Technology Stack</h2>
+            <div className="grid md:grid-cols-3 gap-8">
+                <div className="tech-card text-center p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md">
+                    <LockKeyhole className="w-12 h-12 mx-auto text-cyan-400"/>
+                    <h3 className="text-2xl font-bold mt-4">Blockchain</h3>
+                    <p className="mt-2 text-gray-400">Immutable, transparent, and secure data ledger for digital identities and event logging.</p>
+                </div>
+                <div className="tech-card text-center p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md">
+                    <Cpu className="w-12 h-12 mx-auto text-cyan-400"/>
+                    <h3 className="text-2xl font-bold mt-4">Artificial Intelligence</h3>
+                    <p className="mt-2 text-gray-400">Machine learning models for pattern recognition, anomaly detection, and predictive threat analysis.</p>
+                </div>
+                <div className="tech-card text-center p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md">
+                    <Share2 className="w-12 h-12 mx-auto text-cyan-400"/>
+                    <h3 className="text-2xl font-bold mt-4">Secure APIs</h3>
+                    <p className="mt-2 text-gray-400">Robust and encrypted APIs for seamless integration with IoT devices, drones, and emergency services.</p>
+                </div>
+            </div>
+        </section>
+    );
+};
+
+const CommandCenterModal = ({ scenario, onClose }: { scenario: typeof scenarios[keyof typeof scenarios], onClose: () => void }) => {
+    const modalRef = useRef<HTMLDivElement>(null);
+    const counterRefs = useRef<{ [key: string]: HTMLSpanElement | null }>({});
+
+    useEffect(() => {
+        const modal = modalRef.current;
+        gsap.fromTo(modal, { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'expo.out' });
+        
+        const counters = scenario.data;
+        const tl = gsap.timeline({delay: 0.5});
+        for (const key in counters) {
+            const el = counterRefs.current[key];
+            if (el) {
+                tl.fromTo(el, { textContent: 0 }, {
+                    textContent: counters[key as keyof typeof counters],
+                    duration: 1.5,
+                    ease: 'expo.out',
+                    roundProps: 'textContent'
+                }, "-=1.4");
+            }
+        }
+    }, [scenario]);
+
+    const handleClose = () => {
+        gsap.to(modalRef.current, { opacity: 0, scale: 0.9, duration: 0.3, ease: 'expo.in', onComplete: onClose });
+    };
+
+    return (
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-md z-[5000] flex items-center justify-center p-4">
+            <div ref={modalRef} className="w-full max-w-4xl bg-[#0A0A10]/80 border border-white/20 rounded-2xl p-8">
+                <div className="flex justify-between items-start">
+                    <div>
+                        <h2 className="text-3xl font-bold">{scenario.title}</h2>
+                        <p className={`font-semibold ${scenario.threatColor}`}>Threat Level: {scenario.threat}</p>
+                    </div>
+                    <button onClick={handleClose} className="p-2 rounded-full hover:bg-white/10"><X/></button>
+                </div>
+                <div className="mt-8 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+                    <div>
+                        <BarChart className="w-10 h-10 mx-auto text-cyan-400"/>
+                        <p className="mt-2 text-gray-400">Vitals Score</p>
+                        <span ref={el => counterRefs.current.vitals = el} className="text-3xl font-bold">0</span>
+                    </div>
+                    <div>
+                        <Shield className="w-10 h-10 mx-auto text-cyan-400"/>
+                        <p className="mt-2 text-gray-400">Identity</p>
+                        <span className="text-3xl font-bold text-green-400">{scenario.data.identity}</span>
+                    </div>
+                    <div>
+                        <Clock className="w-10 h-10 mx-auto text-cyan-400"/>
+                        <p className="mt-2 text-gray-400">Response (min)</p>
+                        <span ref={el => counterRefs.current.responseTime = el} className="text-3xl font-bold">0</span>
+                    </div>
+                    <div>
+                        <User className="w-10 h-10 mx-auto text-cyan-400"/>
+                        <p className="mt-2 text-gray-400">Agents Dispatched</p>
+                        <span ref={el => counterRefs.current.agents = el} className="text-3xl font-bold">0</span>
+                    </div>
+                </div>
+                <div className="mt-8 bg-black/20 h-48 rounded-lg flex items-center justify-center relative">
+                    <MapPin className="w-12 h-12 text-red-500 animate-pulse"/>
+                    <p className="absolute bottom-4 left-4 text-gray-400">Live Geolocation Tracking Active...</p>
+                </div>
+            </div>
+        </div>
+    );
 };
 
 export default Index;
