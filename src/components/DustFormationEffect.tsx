@@ -19,39 +19,69 @@ const DustFormationEffect: React.FC<DustFormationEffectProps> = ({ onComplete })
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-    camera.position.z = 5;
+    camera.position.z = 8; // Pull camera back slightly to see the whole lock
 
     // --- Particle Geometry Setup ---
     const particleCount = 50000;
-    const globeRadius = 2.5;
-
-    // These will be the final positions on the sphere
     const targetPositions = new Float32Array(particleCount * 3);
-    // These will be the random starting positions
     const randomPositions = new Float32Array(particleCount * 3);
 
-    for (let i = 0; i < particleCount; i++) {
-      const i3 = i * 3;
+    // --- Generate points for the lock shape ---
+    const bodyWidth = 3.0;
+    const bodyHeight = 2.5;
+    const shackleRadius = bodyWidth / 2;
+    const shackleCenterY = bodyHeight / 2;
+    const bodyBottomY = shackleCenterY - bodyHeight;
+    const bodyHalfWidth = bodyWidth / 2;
+    const depth = 0.5;
 
-      // Create a point on a sphere (final position)
-      const phi = Math.acos(-1 + (2 * i) / particleCount);
-      const theta = Math.sqrt(particleCount * Math.PI) * phi;
-      targetPositions[i3] = globeRadius * Math.cos(theta) * Math.sin(phi);
-      targetPositions[i3 + 1] = globeRadius * Math.sin(theta) * Math.sin(phi);
-      targetPositions[i3 + 2] = globeRadius * Math.cos(phi);
+    let particleIndex = 0;
+    const addParticle = (x: number, y: number, z: number) => {
+      if (particleIndex >= particleCount) return;
+      const i3 = particleIndex * 3;
+      targetPositions[i3] = x;
+      targetPositions[i3 + 1] = y;
+      targetPositions[i3 + 2] = z;
+      particleIndex++;
+    };
 
-      // Create a random starting point in a larger box
-      randomPositions[i3] = (Math.random() - 0.5) * 20;
-      randomPositions[i3 + 1] = (Math.random() - 0.5) * 20;
-      randomPositions[i3 + 2] = (Math.random() - 0.5) * 20;
+    const shackleParticles = Math.floor(particleCount * 0.4);
+    const leftEdgeParticles = Math.floor(particleCount * 0.2);
+    const rightEdgeParticles = Math.floor(particleCount * 0.2);
+    const bottomEdgeParticles = particleCount - shackleParticles - leftEdgeParticles - rightEdgeParticles;
+
+    // 1. Shackle (semi-circle)
+    for (let i = 0; i < shackleParticles; i++) {
+      const angle = Math.PI * Math.random();
+      addParticle(
+        shackleRadius * Math.cos(angle),
+        shackleCenterY + shackleRadius * Math.sin(angle),
+        (Math.random() - 0.5) * depth
+      );
+    }
+    // 2. Left edge
+    for (let i = 0; i < leftEdgeParticles; i++) {
+      addParticle(-bodyHalfWidth, bodyBottomY + Math.random() * bodyHeight, (Math.random() - 0.5) * depth);
+    }
+    // 3. Right edge
+    for (let i = 0; i < rightEdgeParticles; i++) {
+      addParticle(bodyHalfWidth, bodyBottomY + Math.random() * bodyHeight, (Math.random() - 0.5) * depth);
+    }
+    // 4. Bottom edge
+    for (let i = 0; i < bottomEdgeParticles; i++) {
+      addParticle((Math.random() - 0.5) * bodyWidth, bodyBottomY, (Math.random() - 0.5) * depth);
+    }
+
+    // --- Generate random starting positions ---
+    for (let i = 0; i < particleCount * 3; i++) {
+      randomPositions[i] = (Math.random() - 0.5) * 25;
     }
 
     const geometry = new THREE.BufferGeometry();
-    // Start particles at their random positions
     geometry.setAttribute('position', new THREE.BufferAttribute(randomPositions, 3));
 
     const material = new THREE.PointsMaterial({
-      size: 0.02,
+      size: 0.025,
       color: 0x00BFFF,
       transparent: true,
       blending: THREE.AdditiveBlending,
@@ -83,11 +113,7 @@ const DustFormationEffect: React.FC<DustFormationEffectProps> = ({ onComplete })
     });
 
     const progress = { value: 0 };
-
-    // 1. Fade in the dust cloud
     tl.to(material, { opacity: 1, duration: 2, ease: 'power2.in' });
-
-    // 2. Animate particles from random positions to the globe shape
     tl.to(progress, {
       value: 1,
       duration: 3,
@@ -104,29 +130,10 @@ const DustFormationEffect: React.FC<DustFormationEffectProps> = ({ onComplete })
       }
     }, "-=1");
 
-    // 3. Add a bright flash once the globe is formed
     const originalColor = new THREE.Color(0x00BFFF);
-    tl.to(material.color, { 
-      r: 1,
-      g: 1,
-      b: 1,
-      duration: 0.2, 
-      ease: 'power2.out' 
-    }, "-=0.2");
-    tl.to(material.color, { 
-      r: originalColor.r,
-      g: originalColor.g,
-      b: originalColor.b,
-      duration: 0.5, 
-      ease: 'power2.in' 
-    });
-
-    // 4. Fade out the entire canvas
-    tl.to(canvas, {
-      opacity: 0,
-      duration: 1,
-      ease: 'power2.out'
-    });
+    tl.to(material.color, { r: 1, g: 1, b: 1, duration: 0.2, ease: 'power2.out' }, "-=0.2");
+    tl.to(material.color, { r: originalColor.r, g: originalColor.g, b: originalColor.b, duration: 0.5, ease: 'power2.in' });
+    tl.to(canvas, { opacity: 0, duration: 1, ease: 'power2.out' });
 
     const handleResize = () => {
       camera.aspect = window.innerWidth / window.innerHeight;
