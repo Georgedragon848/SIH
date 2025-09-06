@@ -83,7 +83,6 @@ const CommandCenter: React.FC<CommandCenterProps> = ({ scenario, onClose }) => {
                 <div className="bg-white/5 rounded-lg p-4 border border-white/10">
                   <h3 className="font-bold mb-3 text-gray-300">Real-Time Geolocation</h3>
                   <div className="aspect-video bg-black rounded flex items-center justify-center relative overflow-hidden">
-                    <img src="/map-placeholder.png" alt="Map of Uttarakhand" className="w-full h-full object-cover opacity-20" />
                     <div className="absolute inset-0 flex items-center justify-center">
                       <div className="map-ping w-4 h-4 bg-red-500 rounded-full animate-ping"></div>
                       <MapPin className="absolute text-red-500 w-8 h-8" />
