@@ -218,7 +218,8 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
         if (!card) return;
         const phone = card.querySelector('.phone-mockup');
         const phoneScreen = card.querySelector('.phone-screen');
-        const phoneScreenContent = card.querySelector('.phone-screen-content');
+        const phoneLayer1 = card.querySelectorAll('.phone-layer-1');
+        const phoneLayer2 = card.querySelector('.phone-layer-2');
 
         const handleMouseMove = (e: MouseEvent) => {
             const { left, top, width, height } = card.getBoundingClientRect();
@@ -227,14 +228,16 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
             gsap.to(card, { rotationY: x, rotationX: -y, transformPerspective: 1000, ease: 'power1.out' });
             gsap.to(phone, { x: x * 0.5, y: y * 0.5, ease: 'power1.out' });
             gsap.to(phoneScreen, { x: x, y: y, ease: 'power1.out' });
-            gsap.to(phoneScreenContent, { x: x * 1.5, y: y * 1.5, ease: 'power1.out' });
+            gsap.to(phoneLayer1, { x: x * 1.5, y: y * 1.5, ease: 'power1.out' });
+            gsap.to(phoneLayer2, { x: x * 2, y: y * 2, ease: 'power1.out' });
         };
 
         const handleMouseLeave = () => {
             gsap.to(card, { rotationY: 0, rotationX: 0, ease: 'power1.out' });
             gsap.to(phone, { x: 0, y: 0, ease: 'power1.out' });
             gsap.to(phoneScreen, { x: 0, y: 0, ease: 'power1.out' });
-            gsap.to(phoneScreenContent, { x: 0, y: 0, ease: 'power1.out' });
+            gsap.to(phoneLayer1, { x: 0, y: 0, ease: 'power1.out' });
+            gsap.to(phoneLayer2, { x: 0, y: 0, ease: 'power1.out' });
         };
 
         card.addEventListener('mousemove', handleMouseMove);
@@ -268,9 +271,9 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
                                 </div>
                             </div>
 
-                            <div className="phone-screen-content relative z-10 flex flex-col h-full p-3">
+                            <div className="relative z-10 flex flex-col h-full p-3 [transform-style:preserve-3d]">
                                 {/* Header */}
-                                <div className="flex items-center justify-between">
+                                <div className="phone-layer-1 flex items-center justify-between [transform:translateZ(20px)]">
                                     <div className="flex items-center gap-2">
                                         <div className="w-8 h-8 bg-cyan-400/20 rounded-full flex items-center justify-center border border-cyan-400/30"><User className="w-4 h-4 text-cyan-300"/></div>
                                         <div>
@@ -284,7 +287,7 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
                                 </div>
 
                                 {/* Main Content */}
-                                <div className="flex-grow grid grid-cols-2 gap-3 items-center my-4">
+                                <div className="phone-layer-2 flex-grow grid grid-cols-2 gap-3 items-center my-4 [transform:translateZ(40px)]">
                                     {/* QR Code */}
                                     <div className="bg-white/90 rounded-lg p-1 w-full aspect-square mx-auto relative overflow-hidden flex items-center justify-center">
                                         <QrCode className="w-full h-full text-black"/>
@@ -300,7 +303,7 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
                                 </div>
 
                                 {/* Footer Data */}
-                                <div className="text-xs space-y-1 text-gray-400 p-2 bg-black/20 rounded-md border border-white/10">
+                                <div className="phone-layer-1 text-xs space-y-1 text-gray-400 p-2 bg-black/20 rounded-md border border-white/10 [transform:translateZ(20px)]">
                                     <div className="flex justify-between items-center">
                                         <span className="text-gray-500">ID HASH</span>
                                         <span className="text-white font-semibold truncate">0x5a...f3</span>
