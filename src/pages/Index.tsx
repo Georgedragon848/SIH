@@ -4,7 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import Lenis from '@studio-freight/lenis';
-import { Share2, User, Shield, Wifi, BatteryFull, MapPin, Cpu, LockKeyhole, Siren, BarChart, Clock, X } from 'lucide-react';
+import { Share2, User, Shield, Wifi, BatteryFull, MapPin, Cpu, LockKeyhole, Siren, BarChart, Clock, X, QrCode } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -248,11 +248,29 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
                 <p className="text-gray-400">A secure, verifiable identity for every citizen and tourist, stored on a decentralized ledger.</p>
                 <div className="mt-4 flex items-center justify-center [transform-style:preserve-3d]">
                     <div className="phone-mockup w-48 h-96 bg-gray-800 rounded-3xl p-2 flex items-center justify-center [transform:translateZ(20px)]">
-                        <div className="phone-screen w-full h-full bg-[#0A0A10] rounded-2xl flex flex-col items-center p-4 gap-4 [transform:translateZ(40px)]">
-                            <User className="w-16 h-16 text-cyan-400"/>
-                            <p className="font-bold">Aarav Sharma</p>
-                            <div className="w-full h-16 bg-white/10 rounded-lg flex items-center justify-center"><Shield className="w-8 h-8 text-green-400"/></div>
-                            <div className="flex justify-between w-full text-xs"><Wifi/><BatteryFull/></div>
+                        <div className="phone-screen w-full h-full bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl flex flex-col p-4 [transform:translateZ(40px)]">
+                            <div className="flex items-center gap-3 mb-4">
+                                <div className="w-12 h-12 bg-cyan-400/20 rounded-full flex items-center justify-center border border-cyan-400/30">
+                                    <User className="w-6 h-6 text-cyan-300"/>
+                                </div>
+                                <div>
+                                    <p className="font-bold text-lg">Aarav Sharma</p>
+                                    <p className="text-xs text-gray-400">ID: 987-654-321</p>
+                                </div>
+                            </div>
+                            <div className="flex-grow flex flex-col items-center justify-center bg-white/5 rounded-lg p-4">
+                                <QrCode className="w-24 h-24 text-white"/>
+                                <p className="text-xs mt-2 text-gray-400">Scan for verification</p>
+                            </div>
+                            <div className="mt-4 p-3 bg-green-500/10 rounded-lg border border-green-500/20">
+                                <div className="flex items-center gap-2">
+                                    <Shield className="w-5 h-5 text-green-400"/>
+                                    <div>
+                                        <p className="text-sm font-semibold text-green-400">Status: Verified</p>
+                                        <p className="text-xs text-gray-400">All systems nominal</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
