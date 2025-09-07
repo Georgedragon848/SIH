@@ -4,14 +4,14 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import Lenis from '@studio-freight/lenis';
-import { Share2, User, Shield, Wifi, BatteryFull, MapPin, Cpu, LockKeyhole, Siren, BarChart, Clock, X, QrCode } from 'lucide-react';
+import { Share2, User, Shield, MapPin, Cpu, LockKeyhole, X, QrCode, Gauge, AlertTriangle, Siren } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
 
 // --- DATA FOR SIMULATION ---
 const scenarios = {
   trekker: {
-    title: "Trekker Off-Route",
+    title: "Geo-Fence Breach",
     threat: "Moderate",
     threatColor: "text-yellow-400",
     data: { identity: "Verified", signal: 76, responseTime: 12, agents: 4 },
@@ -25,7 +25,7 @@ const scenarios = {
     ]
   },
   biker: {
-    title: "Restricted Zone Entry",
+    title: "Danger Zone Alert",
     threat: "High",
     threatColor: "text-orange-400",
     data: { identity: "Verified", signal: 92, responseTime: 5, agents: 8 },
@@ -39,7 +39,7 @@ const scenarios = {
     ]
   },
   medical: {
-    title: "Medical SOS",
+    title: "SOS Panic Button",
     threat: "Critical",
     threatColor: "text-red-400",
     data: { identity: "Verified", signal: 45, responseTime: 2, agents: 12 },
@@ -197,17 +197,39 @@ const HeroSection = () => {
 const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenarios) => void }) => {
     const gridRef = useRef<HTMLDivElement>(null);
     const phoneCardRef = useRef<HTMLDivElement>(null);
+    const safetyScoreCircleRef = useRef<SVGCircleElement>(null);
+    const safetyScoreTextRef = useRef<SVGTSpanElement>(null);
 
     useEffect(() => {
-        gsap.from(gridRef.current!.children, {
-            opacity: 0,
-            y: 50,
-            stagger: 0.1,
-            duration: 0.8,
-            ease: 'expo.out',
-            scrollTrigger: {
-                trigger: gridRef.current,
-                start: 'top 80%',
+        const trigger = ScrollTrigger.create({
+            trigger: gridRef.current,
+            start: 'top 80%',
+            onEnter: () => {
+                gsap.from(gridRef.current!.children, {
+                    opacity: 0,
+                    y: 50,
+                    stagger: 0.1,
+                    duration: 0.8,
+                    ease: 'expo.out',
+                });
+
+                // Animate safety score
+                if (safetyScoreCircleRef.current && safetyScoreTextRef.current) {
+                    const score = 92; // Example score
+                    const radius = 40;
+                    const circumference = 2 * Math.PI * radius;
+                    const finalOffset = circumference - (score / 100) * circumference;
+                    
+                    gsap.fromTo(safetyScoreCircleRef.current, 
+                        { strokeDashoffset: circumference }, 
+                        { strokeDashoffset: finalOffset, duration: 1.5, ease: 'power3.out', delay: 0.5 }
+                    );
+                    gsap.fromTo(safetyScoreTextRef.current, 
+                        { textContent: 0 }, 
+                        { textContent: score, duration: 1.5, ease: 'power3.out', roundProps: 'textContent', delay: 0.5 }
+                    );
+                }
+                trigger.kill(); // Run animation only once
             }
         });
 
@@ -235,6 +257,7 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
         card.addEventListener('mouseleave', handleMouseLeave);
 
         return () => {
+            trigger.kill();
             card.removeEventListener('mousemove', handleMouseMove);
             card.removeEventListener('mouseleave', handleMouseLeave);
         };
@@ -244,91 +267,66 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
     return (
         <section ref={gridRef} className="max-w-7xl mx-auto p-8 grid grid-cols-1 md:grid-cols-3 gap-6">
             <div ref={phoneCardRef} className="md:col-span-2 p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md flex flex-col justify-between [transform-style:preserve-3d]">
-                <h3 className="text-2xl font-bold">Blockchain Digital ID</h3>
-                <p className="text-gray-400">A secure, verifiable identity for every citizen and tourist, stored on a decentralized ledger.</p>
+                <h3 className="text-2xl font-bold">Digital Identity</h3>
+                <p className="text-gray-400">Secure blockchain-based tourist ID with KYC & itinerary.</p>
                 <div className="mt-4 flex items-center justify-center [transform-style:preserve-3d]">
                     <div className="phone-mockup w-48 h-96 bg-gray-800 rounded-3xl p-2 flex items-center justify-center [transform:translateZ(20px)]">
                         <div className="phone-screen w-full h-full bg-[#0D1117] rounded-2xl flex flex-col font-mono [transform:translateZ(40px)] overflow-hidden relative">
-                            {/* Background Grid */}
                             <div className="absolute inset-0 bg-[linear-gradient(to_right,theme(colors.cyan.900/50)_1px,transparent_1px),linear-gradient(to_bottom,theme(colors.cyan.900/50)_1px,transparent_1px)] bg-[size:20px_20px] [mask-image:radial-gradient(ellipse_50%_50%_at_50%_50%,#000_60%,transparent_100%)]"></div>
-                            
-                            <div className="relative z-10 flex flex-col h-full p-1.5">
-                                {/* Header */}
+                            <div className="relative z-10 flex flex-col h-full p-2">
                                 <div className="flex items-center gap-2 p-1.5">
-                                    <div className="w-8 h-8 bg-cyan-400/20 rounded-full flex items-center justify-center border border-cyan-400/30">
-                                        <User className="w-4 h-4 text-cyan-300"/>
-                                    </div>
+                                    <div className="w-8 h-8 bg-cyan-400/20 rounded-full flex items-center justify-center border border-cyan-400/30"><User className="w-4 h-4 text-cyan-300"/></div>
                                     <div>
                                         <p className="font-bold text-sm text-white">Aarav Sharma</p>
-                                        <p className="text-xs text-gray-400">Citizen ID</p>
+                                        <p className="text-xs text-gray-400">Tourist ID</p>
                                     </div>
                                 </div>
-
-                                {/* QR Code Section */}
                                 <div className="p-2 mt-4 flex-grow flex flex-col items-center justify-center">
-                                    <div className="bg-white/90 rounded-lg p-1.5 w-32 h-32 mx-auto">
-                                        <QrCode className="w-full h-full text-black"/>
-                                    </div>
+                                    <div className="bg-white/90 rounded-lg p-1.5 w-32 h-32 mx-auto"><QrCode className="w-full h-full text-black"/></div>
                                 </div>
-
-                                {/* Details Section */}
                                 <div className="text-xs space-y-1 text-gray-400 p-2 mt-4">
-                                    <div className="flex justify-between">
-                                        <span>ID Hash</span>
-                                        <span className="text-white">987-654-321</span>
-                                    </div>
-                                    <div className="flex justify-between">
-                                        <span>Block Confirmed</span>
-                                        <span className="text-white">#8,456,133</span>
-                                    </div>
+                                    <div className="flex justify-between"><span className="text-gray-500">ID Hash</span><span className="text-white">987-654-321</span></div>
+                                    <div className="flex justify-between"><span className="text-gray-500">Block</span><span className="text-white">#8,456,133</span></div>
                                 </div>
-
-                                {/* Status Footer */}
-                                <div className="p-2 bg-green-500/10 rounded-lg border border-green-500/20">
-                                    <div className="flex items-center justify-center gap-2">
-                                        <Shield className="w-4 h-4 text-green-400"/>
-                                        <p className="text-sm font-semibold text-green-400">CHAIN VERIFIED</p>
-                                    </div>
-                                </div>
+                                <div className="p-2 bg-green-500/10 rounded-lg border border-green-500/20"><div className="flex items-center justify-center gap-2"><Shield className="w-4 h-4 text-green-400"/><p className="text-sm font-semibold text-green-400">CHAIN VERIFIED</p></div></div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
             <div className="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md flex flex-col justify-between text-center">
-                <div className="relative flex-grow flex items-center justify-center min-h-[160px] overflow-hidden">
-                    <div className="flex items-end justify-center gap-2 h-24">
-                        <div className="w-4 bg-cyan-400/50 rounded-t-full animate-bar-1"></div>
-                        <div className="w-4 bg-cyan-400/50 rounded-t-full animate-bar-2"></div>
-                        <div className="w-4 bg-cyan-400/50 rounded-t-full animate-bar-3"></div>
-                        <div className="w-4 bg-cyan-400/50 rounded-t-full animate-bar-4"></div>
-                        <div className="w-4 bg-cyan-400/50 rounded-t-full animate-bar-5"></div>
-                    </div>
+                <h3 className="text-2xl font-bold">AI-Powered Safety</h3>
+                <p className="text-gray-400 mt-2">Tourist Safety Score + anomaly detection.</p>
+                <div className="relative flex-grow flex items-center justify-center min-h-[160px]">
+                    <svg width="120" height="120" viewBox="0 0 100 100" className="mx-auto">
+                        <circle className="text-cyan-500/10" stroke="currentColor" strokeWidth="8" fill="transparent" r="40" cx="50" cy="50"/>
+                        <circle ref={safetyScoreCircleRef} className="text-cyan-400" stroke="currentColor" strokeWidth="8" fill="transparent" r="40" cx="50" cy="50" strokeDasharray={2 * Math.PI * 40} strokeDashoffset={2 * Math.PI * 40} strokeLinecap="round" transform="rotate(-90 50 50)"/>
+                        <text x="50%" y="50%" textAnchor="middle" dy=".3em" className="text-2xl font-bold fill-white">
+                            <tspan ref={safetyScoreTextRef}>0</tspan>
+                        </text>
+                    </svg>
                 </div>
-                <div>
-                    <h3 className="text-2xl font-bold">Data Visualization</h3>
-                    <p className="text-gray-400 mt-2">Real-time analysis of complex data streams for actionable insights.</p>
-                </div>
+                <div className="p-2 bg-green-500/10 rounded-lg border border-green-500/20"><div className="flex items-center justify-center gap-2"><Cpu className="w-4 h-4 text-green-400"/><p className="text-sm font-semibold text-green-400">ANOMALY DETECTION ACTIVE</p></div></div>
             </div>
             <div className="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md flex flex-col justify-center items-center text-center">
-                <div className="relative w-32 h-32 mb-4">
+                <h3 className="text-2xl font-bold">Geo-Fencing & Danger Zones</h3>
+                <p className="text-gray-400 mt-2">Alerts for high-risk/restricted areas.</p>
+                <div className="relative w-full h-40 mt-4">
                     <div className="absolute inset-0 bg-[linear-gradient(to_right,theme(colors.cyan.900/50)_1px,transparent_1px),linear-gradient(to_bottom,theme(colors.cyan.900/50)_1px,transparent_1px)] bg-[size:1rem_1rem] [mask-image:radial-gradient(ellipse_at_center,white,transparent_70%)]"></div>
-                    <div className="absolute w-2 h-2 bg-cyan-400 rounded-full top-[20%] left-[30%] animate-pulse"></div>
-                    <div className="absolute w-2 h-2 bg-yellow-400 rounded-full top-[50%] left-[70%] animate-pulse [animation-delay:0.5s]"></div>
-                    <div className="absolute w-2 h-2 bg-red-400 rounded-full top-[75%] left-[40%] animate-pulse [animation-delay:1s]"></div>
+                    <div className="absolute top-[20%] left-[30%]"><MapPin className="w-5 h-5 text-cyan-400"/><div className="absolute w-4 h-4 -top-1 -left-1 bg-cyan-400/20 rounded-full animate-pulse"></div></div>
+                    <div className="absolute top-[50%] left-[70%]"><MapPin className="w-5 h-5 text-cyan-400"/><div className="absolute w-4 h-4 -top-1 -left-1 bg-cyan-400/20 rounded-full animate-pulse [animation-delay:0.5s]"></div></div>
+                    <div className="absolute top-[75%] left-[40%]"><AlertTriangle className="w-5 h-5 text-red-500"/><div className="absolute w-4 h-4 -top-1 -left-1 bg-red-500/20 rounded-full animate-ping"></div></div>
                 </div>
-                <h3 className="text-2xl font-bold">Live Map Area</h3>
-                <p className="text-gray-400 mt-2">Monitor secure zones and track assets in real-time with dynamic geofencing.</p>
             </div>
             <div className="md:col-span-2 p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md flex flex-col justify-between">
                 <div>
-                    <h3 className="text-2xl font-bold">Command Center Simulation</h3>
-                    <p className="text-gray-400 mb-4">Experience how our system responds to real-world scenarios. Click to simulate an event.</p>
+                    <h3 className="text-2xl font-bold">Authority Dashboard & SOS</h3>
+                    <p className="text-gray-400 mb-4">Centralized portal with alerts, E-FIR auto-generation & cluster monitoring.</p>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <button onClick={() => onSimulate('trekker')} className="p-4 rounded-lg bg-yellow-500/10 hover:bg-yellow-500/20 transition-colors border border-yellow-500/20 hover:border-yellow-500/50">Trekker Off-Route</button>
-                    <button onClick={() => onSimulate('biker')} className="p-4 rounded-lg bg-orange-500/10 hover:bg-orange-500/20 transition-colors border border-orange-500/20 hover:border-orange-500/50">Restricted Zone</button>
-                    <button onClick={() => onSimulate('medical')} className="p-4 rounded-lg bg-red-500/10 hover:bg-red-500/20 transition-colors border border-red-500/20 hover:border-red-500/50">Medical SOS</button>
+                    <button onClick={() => onSimulate('trekker')} className="p-4 rounded-lg bg-yellow-500/10 hover:bg-yellow-500/20 transition-colors border border-yellow-500/20 hover:border-yellow-500/50 flex flex-col items-center text-center"><AlertTriangle className="w-6 h-6 mb-2 text-yellow-400"/>Simulate Geo-Fence Breach</button>
+                    <button onClick={() => onSimulate('biker')} className="p-4 rounded-lg bg-orange-500/10 hover:bg-orange-500/20 transition-colors border border-orange-500/20 hover:border-orange-500/50 flex flex-col items-center text-center"><AlertTriangle className="w-6 h-6 mb-2 text-orange-400"/>Simulate Danger Zone Alert</button>
+                    <button onClick={() => onSimulate('medical')} className="p-4 rounded-lg bg-red-500/10 hover:bg-red-500/20 transition-colors border border-red-500/20 hover:border-red-500/50 flex flex-col items-center text-center"><Siren className="w-6 h-6 mb-2 text-red-400"/>Simulate SOS Panic Button</button>
                 </div>
             </div>
         </section>
