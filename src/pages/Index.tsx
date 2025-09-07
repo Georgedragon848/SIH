@@ -281,12 +281,23 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
             <div className="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md flex flex-col justify-between text-center">
                 <h3 className="text-2xl font-bold">AI-Powered Safety</h3>
                 <p className="text-gray-400 mt-2">Neural core analyzing threats in real-time.</p>
-                <div className="relative flex-grow flex items-center justify-center min-h-[160px]">
-                    <div className="absolute w-40 h-40 bg-gradient-radial from-cyan-500/10 to-transparent rounded-full"></div>
-                    <div className="absolute w-24 h-24 bg-cyan-400/20 rounded-full animate-pulse-glow"></div>
-                    <div className="absolute w-1 h-1 bg-cyan-200 rounded-full shadow-[0_0_10px_2px_theme(colors.cyan.300)] animate-particle-1"></div>
-                    <div className="absolute w-1 h-1 bg-cyan-200 rounded-full shadow-[0_0_10px_2px_theme(colors.cyan.300)] animate-particle-2"></div>
-                    <div className="absolute w-1.5 h-1.5 bg-cyan-100 rounded-full shadow-[0_0_10px_2px_theme(colors.cyan.300)] animate-particle-3"></div>
+                <div className="relative flex-grow flex items-center justify-center min-h-[160px] my-4">
+                    {/* Background Grid */}
+                    <div className="absolute inset-0 bg-[linear-gradient(to_right,theme(colors.cyan.900/50)_1px,transparent_1px),linear-gradient(to_bottom,theme(colors.cyan.900/50)_1px,transparent_1px)] bg-[size:1rem_1rem] [mask-image:radial-gradient(ellipse_at_center,white_20%,transparent_70%)]"></div>
+                    
+                    {/* Outer Rings */}
+                    <div className="absolute w-48 h-48 border-2 border-cyan-500/20 rounded-full animate-[spin_20s_linear_infinite]"></div>
+                    <div className="absolute w-36 h-36 border border-cyan-500/20 rounded-full animate-[spin_15s_linear_infinite_reverse]"></div>
+
+                    {/* Central Core */}
+                    <div className="absolute w-24 h-24 bg-gradient-radial from-cyan-400/30 to-transparent rounded-full animate-pulse-glow"></div>
+                    <div className="absolute w-8 h-8 bg-cyan-300 rounded-full shadow-[0_0_20px_4px_theme(colors.cyan.300)]"></div>
+
+                    {/* Data Particles/Nodes */}
+                    <div className="absolute w-2 h-2 bg-cyan-200 rounded-full shadow-[0_0_10px_2px_theme(colors.cyan.300)] animate-particle-1"></div>
+                    <div className="absolute w-2 h-2 bg-cyan-200 rounded-full shadow-[0_0_10px_2px_theme(colors.cyan.300)] animate-particle-2"></div>
+                    <div className="absolute w-2 h-2 bg-cyan-100 rounded-full shadow-[0_0_10px_2px_theme(colors.cyan.300)] animate-particle-3"></div>
+                    <div className="absolute w-1.5 h-1.5 bg-blue-300 rounded-full shadow-[0_0_8px_1px_theme(colors.blue.300)] animate-particle-4"></div>
                 </div>
                 <div className="p-2 bg-green-500/10 rounded-lg border border-green-500/20"><div className="flex items-center justify-center gap-2"><Cpu className="w-4 h-4 text-green-400"/><p className="text-sm font-semibold text-green-400">SYSTEM ONLINE</p></div></div>
             </div>

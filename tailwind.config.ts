@@ -103,6 +103,10 @@ export default {
           '0%': { transform: 'rotate(240deg) translateX(70px) rotate(-240deg) scale(0.9)' },
           '100%': { transform: 'rotate(600deg) translateX(70px) rotate(-600deg) scale(1.1)' },
         },
+        "particle-orbit-4": {
+          '0%': { transform: 'rotate(60deg) translateX(95px) rotate(-60deg) scale(0.8)' },
+          '100%': { transform: 'rotate(420deg) translateX(95px) rotate(-420deg) scale(1.3)' },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -112,6 +116,7 @@ export default {
         "particle-1": "particle-orbit-1 8s linear infinite",
         "particle-2": "particle-orbit-2 10s linear infinite",
         "particle-3": "particle-orbit-3 12s linear infinite",
+        "particle-4": "particle-orbit-4 9s linear infinite",
       },
     },
   },
