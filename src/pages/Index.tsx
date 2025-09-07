@@ -363,8 +363,9 @@ const TechDiagrams = () => {
 
 const CommandCenterModal = ({ scenario, onClose }: { scenario: typeof scenarios[keyof typeof scenarios], onClose: () => void }) => {
     const modalRef = useRef<HTMLDivElement>(null);
-    const counterRefs = useRef<{ [key: string]: HTMLSpanElement | null }>({});
+    const counterRefs = useRef<{ [key: string]: (HTMLSpanElement | SVGTSpanElement) | null }>({});
     const eventLogRef = useRef<HTMLDivElement>(null);
+    const signalCircleRef = useRef<SVGCircleElement>(null);
 
     useEffect(() => {
         const modal = modalRef.current;
@@ -373,18 +374,22 @@ const CommandCenterModal = ({ scenario, onClose }: { scenario: typeof scenarios[
         tl.fromTo(modal, { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'expo.out' });
         
         const counters = scenario.data;
-        for (const key in counters) {
-            const el = counterRefs.current[key];
-            if (el && key !== 'identity') {
-                tl.fromTo(el, { textContent: 0 }, {
-                    textContent: counters[key as keyof typeof counters],
-                    duration: 1,
-                    ease: 'power3.out',
-                    roundProps: 'textContent'
-                }, "<0.2");
-            }
+        const { signal, responseTime, agents } = counters;
+
+        // Animate counters
+        tl.fromTo(counterRefs.current.responseTime, { textContent: 0 }, { textContent: responseTime, duration: 1, ease: 'power3.out', roundProps: 'textContent' }, ">");
+        tl.fromTo(counterRefs.current.agents, { textContent: 0 }, { textContent: agents, duration: 1, ease: 'power3.out', roundProps: 'textContent' }, "<0.2");
+        
+        // Animate signal radial progress
+        if (signalCircleRef.current) {
+            const radius = 40;
+            const circumference = 2 * Math.PI * radius;
+            const finalOffset = circumference - (signal / 100) * circumference;
+            tl.fromTo(signalCircleRef.current, { strokeDashoffset: circumference }, { strokeDashoffset: finalOffset, duration: 1, ease: 'power3.out' }, "<");
+            tl.fromTo(counterRefs.current.signal, { textContent: 0 }, { textContent: signal, duration: 1, ease: 'power3.out', roundProps: 'textContent' }, "<");
         }
 
+        // Animate event log
         const logItems = eventLogRef.current?.children;
         if (logItems) {
             tl.fromTo(logItems, { opacity: 0, y: 10 }, { opacity: 1, y: 0, stagger: 0.5, duration: 0.5 }, "-=0.5");
@@ -398,8 +403,8 @@ const CommandCenterModal = ({ scenario, onClose }: { scenario: typeof scenarios[
 
     return (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-md z-[5000] flex items-center justify-center p-4 font-mono">
-            <div ref={modalRef} className="w-full max-w-6xl h-[90vh] bg-[#0A0A10]/80 border border-cyan-400/20 rounded-2xl p-6 flex flex-col">
-                <div className="flex justify-between items-start mb-4">
+            <div ref={modalRef} className="w-full max-w-7xl h-[90vh] bg-[#0A0A10]/80 border border-cyan-400/20 rounded-2xl p-6 flex flex-col">
+                <div className="flex justify-between items-start mb-4 flex-shrink-0">
                     <div>
                         <h2 className="text-2xl font-bold text-cyan-300">{scenario.title}</h2>
                         <p className={`font-semibold ${scenario.threatColor}`}>Threat Level: {scenario.threat}</p>
@@ -407,45 +412,61 @@ const CommandCenterModal = ({ scenario, onClose }: { scenario: typeof scenarios[
                     <button onClick={handleClose} className="p-2 rounded-full hover:bg-white/10 transition-colors"><X className="text-gray-400"/></button>
                 </div>
                 
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 flex-grow min-h-0">
+                <div className="flex-grow flex gap-6 min-h-0">
                     {/* Left Column: Stats */}
-                    <div className="lg:col-span-1 flex flex-col gap-4">
+                    <div className="w-1/4 flex flex-col gap-4">
                         <div className="bg-black/20 p-4 rounded-lg border border-white/10">
                             <p className="text-sm text-gray-400">Identity</p>
-                            <span className="text-2xl font-bold text-green-400">{scenario.data.identity}</span>
+                            <span className="text-xl font-bold text-green-400 flex items-center gap-2"><Shield size={18}/>{scenario.data.identity}</span>
                         </div>
-                        <div className="bg-black/20 p-4 rounded-lg border border-white/10">
-                            <p className="text-sm text-gray-400">Signal Strength</p>
-                            <span ref={el => counterRefs.current.signal = el} className="text-2xl font-bold text-cyan-300">0</span>%
+                        <div className="bg-black/20 p-4 rounded-lg border border-white/10 text-center">
+                            <p className="text-sm text-gray-400 mb-2">Signal Strength</p>
+                            <svg width="120" height="120" viewBox="0 0 100 100" className="mx-auto">
+                                <circle className="text-cyan-500/10" stroke="currentColor" strokeWidth="8" fill="transparent" r="40" cx="50" cy="50"/>
+                                <circle ref={signalCircleRef} className="text-cyan-400" stroke="currentColor" strokeWidth="8" fill="transparent" r="40" cx="50" cy="50" strokeDasharray={2 * Math.PI * 40} strokeDashoffset={2 * Math.PI * 40} strokeLinecap="round" transform="rotate(-90 50 50)"/>
+                                <text x="50%" y="50%" textAnchor="middle" dy=".3em" className="text-2xl font-bold fill-white">
+                                    <tspan ref={el => counterRefs.current.signal = el}>0</tspan><tspan className="text-base">%</tspan>
+                                </text>
+                            </svg>
                         </div>
-                        <div className="bg-black/20 p-4 rounded-lg border border-white/10">
-                            <p className="text-sm text-gray-400">Response Time</p>
-                            <span ref={el => counterRefs.current.responseTime = el} className="text-2xl font-bold text-cyan-300">0</span> min
-                        </div>
-                        <div className="bg-black/20 p-4 rounded-lg border border-white/10">
-                            <p className="text-sm text-gray-400">Agents Dispatched</p>
-                            <span ref={el => counterRefs.current.agents = el} className="text-2xl font-bold text-cyan-300">0</span>
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="bg-black/20 p-4 rounded-lg border border-white/10 text-center">
+                                <p className="text-sm text-gray-400">Response</p>
+                                <span ref={el => counterRefs.current.responseTime = el} className="text-3xl font-bold text-cyan-300">0</span>
+                                <p className="text-xs text-gray-500">MINS</p>
+                            </div>
+                            <div className="bg-black/20 p-4 rounded-lg border border-white/10 text-center">
+                                <p className="text-sm text-gray-400">Agents</p>
+                                <span ref={el => counterRefs.current.agents = el} className="text-3xl font-bold text-cyan-300">0</span>
+                                <p className="text-xs text-gray-500">DISPATCHED</p>
+                            </div>
                         </div>
                     </div>
 
-                    {/* Right Column: Map and Log */}
-                    <div className="lg:col-span-2 flex flex-col gap-6 min-h-0">
-                        <div className="bg-black/20 p-4 rounded-lg border border-white/10 flex-grow-[2] relative overflow-hidden">
-                            <p className="absolute top-4 left-4 text-sm text-gray-400">Geolocation Tracking</p>
-                            <MapPin className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 text-red-500 z-10"/>
-                            <div className="absolute top-1/2 left-1/2 w-24 h-24 -mt-12 -ml-12 rounded-full bg-red-500/20 animate-ping"></div>
-                            <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(0,191,255,0.1)_1px,transparent_1px),linear-gradient(to_bottom,rgba(0,191,255,0.1)_1px,transparent_1px)] bg-[size:2rem_2rem]"></div>
-                        </div>
-                        <div className="bg-black/20 p-4 rounded-lg border border-white/10 flex-grow-[3] flex flex-col min-h-0">
-                            <p className="text-sm text-gray-400 mb-2 flex-shrink-0">Event Log</p>
-                            <div ref={eventLogRef} className="space-y-2 overflow-y-auto pr-2">
-                                {scenario.events.map((event, index) => (
-                                    <div key={index} className="flex gap-4 text-sm">
-                                        <span className="text-gray-500">{event.time}</span>
-                                        <p className="text-gray-300">{event.text}</p>
-                                    </div>
-                                ))}
-                            </div>
+                    {/* Center Column: Map */}
+                    <div className="w-1/2 bg-black/20 p-4 rounded-lg border border-white/10 flex-grow relative overflow-hidden">
+                        <p className="absolute top-4 left-4 text-sm text-gray-400">Geolocation Tracking</p>
+                        <MapPin className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 text-red-500 z-10"/>
+                        <div className="absolute top-1/2 left-1/2 w-24 h-24 -mt-12 -ml-12 rounded-full bg-red-500/20 animate-ping z-0"></div>
+                        <svg className="absolute inset-0 w-full h-full stroke-cyan-500/10" fill="none">
+                            <defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" strokeWidth="0.5"/></pattern></defs>
+                            <rect width="100%" height="100%" fill="url(#grid)" />
+                            <circle cx="50%" cy="50%" r="25%" strokeWidth="0.5"/>
+                            <circle cx="50%" cy="50%" r="40%" strokeWidth="0.5"/>
+                        </svg>
+                        <div className="absolute top-1/2 left-1/2 w-[80%] h-[80%] origin-center border-t-2 border-cyan-400/50 rounded-full animate-[spin_3s_linear_infinite]"></div>
+                    </div>
+
+                    {/* Right Column: Log */}
+                    <div className="w-1/4 bg-black/20 p-4 rounded-lg border border-white/10 flex flex-col min-h-0">
+                        <p className="text-sm text-gray-400 mb-2 flex-shrink-0">EVENT LOG</p>
+                        <div ref={eventLogRef} className="space-y-2 overflow-y-auto pr-2 flex-grow">
+                            {scenario.events.map((event, index) => (
+                                <div key={index} className="flex gap-4 text-sm opacity-0">
+                                    <span className="text-gray-500">{event.time}</span>
+                                    <p className="text-gray-300 flex-1">{event.text}</p>
+                                </div>
+                            ))}
                         </div>
                     </div>
                 </div>
