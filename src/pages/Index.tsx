@@ -248,27 +248,50 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
                 <p className="text-gray-400">A secure, verifiable identity for every citizen and tourist, stored on a decentralized ledger.</p>
                 <div className="mt-4 flex items-center justify-center [transform-style:preserve-3d]">
                     <div className="phone-mockup w-48 h-96 bg-gray-800 rounded-3xl p-2 flex items-center justify-center [transform:translateZ(20px)]">
-                        <div className="phone-screen w-full h-full bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl flex flex-col p-4 [transform:translateZ(40px)]">
-                            <div className="flex items-center gap-3 mb-4">
-                                <div className="w-12 h-12 bg-cyan-400/20 rounded-full flex items-center justify-center border border-cyan-400/30">
-                                    <User className="w-6 h-6 text-cyan-300"/>
+                        <div className="phone-screen w-full h-full bg-[#0D1117] rounded-2xl flex flex-col p-3 font-mono [transform:translateZ(40px)] overflow-hidden">
+                            {/* Header */}
+                            <div className="flex items-center gap-2 pb-2 border-b border-cyan-400/20">
+                                <div className="w-8 h-8 bg-cyan-400/20 rounded-full flex items-center justify-center border border-cyan-400/30">
+                                    <User className="w-4 h-4 text-cyan-300"/>
                                 </div>
                                 <div>
-                                    <p className="font-bold text-lg">Aarav Sharma</p>
-                                    <p className="text-xs text-gray-400">ID: 987-654-321</p>
+                                    <p className="font-bold text-sm text-white">Aarav Sharma</p>
+                                    <p className="text-xs text-gray-400">Citizen ID</p>
                                 </div>
                             </div>
-                            <div className="flex-grow flex flex-col items-center justify-center bg-white/5 rounded-lg p-4">
-                                <QrCode className="w-24 h-24 text-white"/>
-                                <p className="text-xs mt-2 text-gray-400">Scan for verification</p>
+
+                            {/* QR Code Section */}
+                            <div className="flex-grow flex flex-col items-center justify-center my-3 relative">
+                                <div className="p-2 bg-white rounded-lg">
+                                    <QrCode className="w-28 h-28 text-black"/>
+                                </div>
+                                <div className="absolute top-0 left-0 w-full h-full overflow-hidden rounded-lg">
+                                    <div className="absolute top-0 w-full h-0.5 bg-cyan-400 animate-scan shadow-[0_0_10px_theme(colors.cyan.400)]"></div>
+                                </div>
+                                <p className="text-xs mt-2 text-gray-500">Align QR code within frame</p>
                             </div>
-                            <div className="mt-4 p-3 bg-green-500/10 rounded-lg border border-green-500/20">
-                                <div className="flex items-center gap-2">
-                                    <Shield className="w-5 h-5 text-green-400"/>
-                                    <div>
-                                        <p className="text-sm font-semibold text-green-400">Status: Verified</p>
-                                        <p className="text-xs text-gray-400">All systems nominal</p>
-                                    </div>
+
+                            {/* Details Section */}
+                            <div className="text-xs space-y-2 text-gray-400 mb-3">
+                                <div className="flex justify-between">
+                                    <span>ID Number</span>
+                                    <span className="text-white">987-654-321</span>
+                                </div>
+                                <div className="flex justify-between">
+                                    <span>Issued</span>
+                                    <span className="text-white">2024-01-15</span>
+                                </div>
+                                <div className="flex justify-between items-center">
+                                    <span>Bio-Hash</span>
+                                    <span className="text-white truncate">0x7a...f3c1</span>
+                                </div>
+                            </div>
+
+                            {/* Status Footer */}
+                            <div className="p-2 bg-green-500/10 rounded-lg border border-green-500/20">
+                                <div className="flex items-center justify-center gap-2">
+                                    <Shield className="w-4 h-4 text-green-400"/>
+                                    <p className="text-sm font-semibold text-green-400">IDENTITY VERIFIED</p>
                                 </div>
                             </div>
                         </div>
