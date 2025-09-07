@@ -197,6 +197,7 @@ const HeroSection = () => {
 const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenarios) => void }) => {
     const gridRef = useRef<HTMLDivElement>(null);
     const phoneCardRef = useRef<HTMLDivElement>(null);
+    const aiCardRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         gsap.from(gridRef.current!.children, {
@@ -233,6 +234,23 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
 
         card.addEventListener('mousemove', handleMouseMove);
         card.addEventListener('mouseleave', handleMouseLeave);
+
+        // AI Card Animation
+        const aiCard = aiCardRef.current;
+        if (aiCard) {
+            const rings = aiCard.querySelectorAll('.pulse-ring');
+            gsap.fromTo(rings, 
+                { scale: 0.2, opacity: 1 }, 
+                {
+                    scale: 2,
+                    opacity: 0,
+                    duration: 2.5,
+                    stagger: 0.6,
+                    ease: 'power2.inOut',
+                    repeat: -1,
+                }
+            );
+        }
 
         return () => {
             card.removeEventListener('mousemove', handleMouseMove);
@@ -298,10 +316,21 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
                     </div>
                 </div>
             </div>
-            <div className="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md flex flex-col justify-center items-center text-center">
-                <Cpu className="w-16 h-16 text-cyan-400 mb-4"/>
-                <h3 className="text-2xl font-bold">AI Threat Detection</h3>
-                <p className="text-gray-400 mt-2">Real-time analysis of geolocation and biometric data to predict and prevent potential threats.</p>
+            <div className="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md flex flex-col justify-between text-center">
+                <div className="relative flex-grow flex items-center justify-center min-h-[160px]">
+                    <div ref={aiCardRef} className="relative w-24 h-24 flex items-center justify-center">
+                        <div className="pulse-ring absolute w-full h-full rounded-full border border-cyan-400/50"></div>
+                        <div className="pulse-ring absolute w-full h-full rounded-full border border-cyan-400/50"></div>
+                        <div className="pulse-ring absolute w-full h-full rounded-full border border-cyan-400/50"></div>
+                        <div className="w-16 h-16 bg-cyan-500/10 rounded-full flex items-center justify-center z-10">
+                            <Cpu className="w-8 h-8 text-cyan-400"/>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h3 className="text-2xl font-bold">AI Threat Detection</h3>
+                    <p className="text-gray-400 mt-2">Real-time analysis of geolocation and biometric data to predict and prevent potential threats.</p>
+                </div>
             </div>
             <div className="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md flex flex-col justify-center items-center text-center">
                 <LockKeyhole className="w-16 h-16 text-cyan-400 mb-4"/>
