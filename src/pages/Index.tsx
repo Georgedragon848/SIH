@@ -4,7 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import Lenis from '@studio-freight/lenis';
-import { Share2, User, Shield, MapPin, Cpu, LockKeyhole, X, QrCode, Gauge, AlertTriangle, Siren } from 'lucide-react';
+import { Share2, User, Shield, MapPin, Cpu, LockKeyhole, X, QrCode, Gauge, AlertTriangle, Siren, Fingerprint } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -218,6 +218,7 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
         if (!card) return;
         const phone = card.querySelector('.phone-mockup');
         const phoneScreen = card.querySelector('.phone-screen');
+        const phoneScreenContent = card.querySelector('.phone-screen-content');
 
         const handleMouseMove = (e: MouseEvent) => {
             const { left, top, width, height } = card.getBoundingClientRect();
@@ -226,12 +227,14 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
             gsap.to(card, { rotationY: x, rotationX: -y, transformPerspective: 1000, ease: 'power1.out' });
             gsap.to(phone, { x: x * 0.5, y: y * 0.5, ease: 'power1.out' });
             gsap.to(phoneScreen, { x: x, y: y, ease: 'power1.out' });
+            gsap.to(phoneScreenContent, { x: x * 1.5, y: y * 1.5, ease: 'power1.out' });
         };
 
         const handleMouseLeave = () => {
             gsap.to(card, { rotationY: 0, rotationX: 0, ease: 'power1.out' });
             gsap.to(phone, { x: 0, y: 0, ease: 'power1.out' });
             gsap.to(phoneScreen, { x: 0, y: 0, ease: 'power1.out' });
+            gsap.to(phoneScreenContent, { x: 0, y: 0, ease: 'power1.out' });
         };
 
         card.addEventListener('mousemove', handleMouseMove);
@@ -252,27 +255,61 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
                 <p className="text-gray-400">Secure blockchain-based tourist ID with KYC & itinerary.</p>
                 <div className="mt-4 flex items-center justify-center [transform-style:preserve-3d]">
                     <div className="phone-mockup w-48 h-96 bg-gray-800 rounded-3xl p-2 flex items-center justify-center [transform:translateZ(20px)]">
-                        <div className="phone-screen w-full h-full bg-[#0D1117] rounded-2xl flex flex-col font-mono [transform:translateZ(40px)] overflow-hidden relative">
-                            <div className="absolute inset-0 bg-[linear-gradient(to_right,theme(colors.cyan.900/50)_1px,transparent_1px),linear-gradient(to_bottom,theme(colors.cyan.900/50)_1px,transparent_1px)] bg-[size:20px_20px] [mask-image:radial-gradient(ellipse_50%_50%_at_50%_50%,#000_60%,transparent_100%)]"></div>
-                            <div className="relative z-10 flex flex-col h-full p-2">
-                                <div className="flex items-center gap-2 p-1.5">
-                                    <div className="w-8 h-8 bg-cyan-400/20 rounded-full flex items-center justify-center border border-cyan-400/30"><User className="w-4 h-4 text-cyan-300"/></div>
-                                    <div>
-                                        <p className="font-bold text-sm text-white">Aarav Sharma</p>
-                                        <p className="text-xs text-gray-400">Tourist ID</p>
+                        <div className="phone-screen w-full h-full bg-[#0D1117] rounded-2xl flex flex-col font-mono [transform:translateZ(40px)] overflow-hidden relative border border-white/10">
+                            {/* Glimmer Effect */}
+                            <div className="absolute top-0 left-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-50 animate-glimmer pointer-events-none z-20"></div>
+                            
+                            {/* Background Data Stream */}
+                            <div className="absolute inset-0 opacity-10 text-cyan-500 text-[8px] leading-3 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_20%,black_80%,transparent)]">
+                                <div className="animate-data-stream">
+                                    {Array.from({ length: 40 }).map((_, i) => (
+                                        <p key={i}>0x5a...f3 0x8c...a1 0x2b...e4 0x9d...c7 0x1f...b9</p>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="phone-screen-content relative z-10 flex flex-col h-full p-3">
+                                {/* Header */}
+                                <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-2">
+                                        <div className="w-8 h-8 bg-cyan-400/20 rounded-full flex items-center justify-center border border-cyan-400/30"><User className="w-4 h-4 text-cyan-300"/></div>
+                                        <div>
+                                            <p className="font-bold text-sm text-white">Aarav Sharma</p>
+                                            <p className="text-xs text-gray-400">Tourist ID: Verified</p>
+                                        </div>
+                                    </div>
+                                    <div className="w-6 h-6 flex items-center justify-center rounded-full bg-green-500/20 border border-green-500/30 animate-pulse">
+                                        <Shield className="w-3 h-3 text-green-400"/>
                                     </div>
                                 </div>
-                                <div className="p-2 mt-4 flex-grow flex flex-col items-center justify-center relative">
-                                    <div className="bg-white/90 rounded-lg p-1.5 w-32 h-32 mx-auto relative overflow-hidden">
+
+                                {/* Main Content */}
+                                <div className="flex-grow grid grid-cols-2 gap-3 items-center my-4">
+                                    {/* QR Code */}
+                                    <div className="bg-white/90 rounded-lg p-1 w-full aspect-square mx-auto relative overflow-hidden flex items-center justify-center">
                                         <QrCode className="w-full h-full text-black"/>
                                         <div className="absolute top-0 left-0 w-full h-1 bg-cyan-300/80 animate-qr-scan shadow-[0_0_10px_2px_theme(colors.cyan.300)]"></div>
                                     </div>
+                                    {/* Biometrics */}
+                                    <div className="w-full aspect-square rounded-lg bg-cyan-500/5 border border-cyan-500/10 flex items-center justify-center relative">
+                                        <Fingerprint className="w-1/2 h-1/2 text-cyan-400 opacity-50"/>
+                                        <div className="absolute inset-0 rounded-lg [mask-image:radial-gradient(transparent,transparent_40%,black_90%)]">
+                                            <div className="absolute inset-0 border-2 border-cyan-400 rounded-full animate-biometric-scan"></div>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div className="text-xs space-y-1 text-gray-400 p-2 mt-4">
-                                    <div className="flex justify-between"><span className="text-gray-500">ID Hash</span><span className="text-white">987-654-321</span></div>
-                                    <div className="flex justify-between"><span className="text-gray-500">Block</span><span className="text-white">#8,456,133</span></div>
+
+                                {/* Footer Data */}
+                                <div className="text-xs space-y-1 text-gray-400 p-2 bg-black/20 rounded-md border border-white/10">
+                                    <div className="flex justify-between items-center">
+                                        <span className="text-gray-500">ID HASH</span>
+                                        <span className="text-white font-semibold truncate">0x5a...f3</span>
+                                    </div>
+                                    <div className="flex justify-between items-center">
+                                        <span className="text-gray-500">BLOCK</span>
+                                        <span className="text-white font-semibold">#8,456,133</span>
+                                    </div>
                                 </div>
-                                <div className="p-2 bg-green-500/10 rounded-lg border border-green-500/20 animate-pulse"><div className="flex items-center justify-center gap-2"><Shield className="w-4 h-4 text-green-400"/><p className="text-sm font-semibold text-green-400">CHAIN VERIFIED</p></div></div>
                             </div>
                         </div>
                     </div>
