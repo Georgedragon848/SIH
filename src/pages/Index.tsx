@@ -197,7 +197,6 @@ const HeroSection = () => {
 const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenarios) => void }) => {
     const gridRef = useRef<HTMLDivElement>(null);
     const phoneCardRef = useRef<HTMLDivElement>(null);
-    const aiCardRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         gsap.from(gridRef.current!.children, {
@@ -235,23 +234,6 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
         card.addEventListener('mousemove', handleMouseMove);
         card.addEventListener('mouseleave', handleMouseLeave);
 
-        // AI Card Animation
-        const aiCard = aiCardRef.current;
-        if (aiCard) {
-            const rings = aiCard.querySelectorAll('.pulse-ring');
-            gsap.fromTo(rings, 
-                { scale: 0.2, opacity: 1 }, 
-                {
-                    scale: 2,
-                    opacity: 0,
-                    duration: 2.5,
-                    stagger: 0.6,
-                    ease: 'power2.inOut',
-                    repeat: -1,
-                }
-            );
-        }
-
         return () => {
             card.removeEventListener('mousemove', handleMouseMove);
             card.removeEventListener('mouseleave', handleMouseLeave);
@@ -283,24 +265,14 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
                                 </div>
 
                                 {/* QR Code Section */}
-                                <div className="p-2 mt-2">
+                                <div className="p-2 mt-4 flex-grow flex flex-col items-center justify-center">
                                     <div className="bg-white/90 rounded-lg p-1.5 w-32 h-32 mx-auto">
                                         <QrCode className="w-full h-full text-black"/>
                                     </div>
                                 </div>
 
-                                {/* Biometric Signature */}
-                                <div className="px-2 mt-4">
-                                    <p className="text-xs text-cyan-400 mb-1">Biometric Signature</p>
-                                    <div className="h-10 bg-black/20 rounded-md p-1">
-                                        <svg className="w-full h-full" preserveAspectRatio="none" viewBox="0 0 120 30">
-                                            <path d="M0 15 L10 15 L15 25 L25 5 L35 20 L45 12 L55 18 L65 8 L75 22 L85 15 L95 18 L105 10 L110 15 L120 15" stroke="#06b6d4" strokeWidth="1.5" fill="none" strokeDasharray="500" strokeDashoffset="500" className="animate-draw-line" />
-                                        </svg>
-                                    </div>
-                                </div>
-
                                 {/* Details Section */}
-                                <div className="text-xs space-y-1 text-gray-400 p-2 mt-auto">
+                                <div className="text-xs space-y-1 text-gray-400 p-2 mt-4">
                                     <div className="flex justify-between">
                                         <span>ID Hash</span>
                                         <span className="text-white">987-654-321</span>
@@ -324,25 +296,29 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
                 </div>
             </div>
             <div className="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md flex flex-col justify-between text-center">
-                <div className="relative flex-grow flex items-center justify-center min-h-[160px]">
-                    <div ref={aiCardRef} className="relative w-24 h-24 flex items-center justify-center">
-                        <div className="pulse-ring absolute w-full h-full rounded-full border border-cyan-400/50"></div>
-                        <div className="pulse-ring absolute w-full h-full rounded-full border border-cyan-400/50"></div>
-                        <div className="pulse-ring absolute w-full h-full rounded-full border border-cyan-400/50"></div>
-                        <div className="w-16 h-16 bg-cyan-500/10 rounded-full flex items-center justify-center z-10">
-                            <Cpu className="w-8 h-8 text-cyan-400"/>
-                        </div>
+                <div className="relative flex-grow flex items-center justify-center min-h-[160px] overflow-hidden">
+                    <div className="flex items-end justify-center gap-2 h-24">
+                        <div className="w-4 bg-cyan-400/50 rounded-t-full animate-bar-1"></div>
+                        <div className="w-4 bg-cyan-400/50 rounded-t-full animate-bar-2"></div>
+                        <div className="w-4 bg-cyan-400/50 rounded-t-full animate-bar-3"></div>
+                        <div className="w-4 bg-cyan-400/50 rounded-t-full animate-bar-4"></div>
+                        <div className="w-4 bg-cyan-400/50 rounded-t-full animate-bar-5"></div>
                     </div>
                 </div>
                 <div>
-                    <h3 className="text-2xl font-bold">AI Threat Detection</h3>
-                    <p className="text-gray-400 mt-2">Real-time analysis of geolocation and biometric data to predict and prevent potential threats.</p>
+                    <h3 className="text-2xl font-bold">Data Visualization</h3>
+                    <p className="text-gray-400 mt-2">Real-time analysis of complex data streams for actionable insights.</p>
                 </div>
             </div>
             <div className="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md flex flex-col justify-center items-center text-center">
-                <LockKeyhole className="w-16 h-16 text-cyan-400 mb-4"/>
-                <h3 className="text-2xl font-bold">Decentralized & Secure</h3>
-                <p className="text-gray-400 mt-2">Your data is yours. Built on a private blockchain for ultimate privacy and security.</p>
+                <div className="relative w-32 h-32 mb-4">
+                    <div className="absolute inset-0 bg-[linear-gradient(to_right,theme(colors.cyan.900/50)_1px,transparent_1px),linear-gradient(to_bottom,theme(colors.cyan.900/50)_1px,transparent_1px)] bg-[size:1rem_1rem] [mask-image:radial-gradient(ellipse_at_center,white,transparent_70%)]"></div>
+                    <div className="absolute w-2 h-2 bg-cyan-400 rounded-full top-[20%] left-[30%] animate-pulse"></div>
+                    <div className="absolute w-2 h-2 bg-yellow-400 rounded-full top-[50%] left-[70%] animate-pulse [animation-delay:0.5s]"></div>
+                    <div className="absolute w-2 h-2 bg-red-400 rounded-full top-[75%] left-[40%] animate-pulse [animation-delay:1s]"></div>
+                </div>
+                <h3 className="text-2xl font-bold">Live Map Area</h3>
+                <p className="text-gray-400 mt-2">Monitor secure zones and track assets in real-time with dynamic geofencing.</p>
             </div>
             <div className="md:col-span-2 p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md flex flex-col justify-between">
                 <div>

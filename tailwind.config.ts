@@ -97,6 +97,10 @@ export default {
         },
         "draw-line": {
           'to': { 'stroke-dashoffset': '0' },
+        },
+        "bar-pulse": {
+          '0%, 100%': { height: '20%' },
+          '50%': { height: '100%' },
         }
       },
       animation: {
@@ -104,6 +108,11 @@ export default {
         "accordion-up": "accordion-up 0.2s ease-out",
         "scan": "scan 3s ease-in-out infinite",
         "draw-line": "draw-line 2s ease-in-out infinite alternate",
+        "bar-1": "bar-pulse 2s ease-in-out infinite",
+        "bar-2": "bar-pulse 2s ease-in-out 0.2s infinite",
+        "bar-3": "bar-pulse 2s ease-in-out 0.4s infinite",
+        "bar-4": "bar-pulse 2s ease-in-out 0.6s infinite",
+        "bar-5": "bar-pulse 2s ease-in-out 0.8s infinite",
       },
     },
   },
