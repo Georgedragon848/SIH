@@ -204,7 +204,7 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
         const trigger = ScrollTrigger.create({
             trigger: gridRef.current,
             start: 'top 80%',
-            onEnter: () => {
+            onEnter: (self) => {
                 gsap.from(gridRef.current!.children, {
                     opacity: 0,
                     y: 50,
@@ -229,7 +229,7 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
                         { textContent: score, duration: 1.5, ease: 'power3.out', roundProps: 'textContent', delay: 0.5 }
                     );
                 }
-                trigger.kill(); // Run animation only once
+                self.kill(); // Run animation only once
             }
         });
 
