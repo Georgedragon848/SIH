@@ -196,8 +196,6 @@ const HeroSection = () => {
 
 const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenarios) => void }) => {
     const gridRef = useRef<HTMLDivElement>(null);
-    const phoneCardRef = useRef<HTMLDivElement>(null);
-    const aiCardRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         const trigger = ScrollTrigger.create({
@@ -215,92 +213,19 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
             }
         });
 
-        // Phone Card Parallax
-        const phoneCard = phoneCardRef.current;
-        const handlePhoneMouseMove = (e: MouseEvent) => {
-            if (!phoneCard) return;
-            const phone = phoneCard.querySelector('.phone-mockup');
-            const phoneScreen = phoneCard.querySelector('.phone-screen');
-            const phoneLayer1 = phoneCard.querySelectorAll('.phone-layer-1');
-            const phoneLayer2 = phoneCard.querySelector('.phone-layer-2');
-
-            const { left, top, width, height } = phoneCard.getBoundingClientRect();
-            const x = (e.clientX - left - width / 2) / 25;
-            const y = (e.clientY - top - height / 2) / 25;
-            gsap.to(phoneCard, { rotationY: x, rotationX: -y, transformPerspective: 1000, ease: 'power1.out' });
-            gsap.to(phone, { x: x * 0.5, y: y * 0.5, ease: 'power1.out' });
-            gsap.to(phoneScreen, { x: x, y: y, ease: 'power1.out' });
-            gsap.to(phoneLayer1, { x: x * 1.5, y: y * 1.5, ease: 'power1.out' });
-            gsap.to(phoneLayer2, { x: x * 2, y: y * 2, ease: 'power1.out' });
-        };
-        const handlePhoneMouseLeave = () => {
-            if (!phoneCard) return;
-            const phone = phoneCard.querySelector('.phone-mockup');
-            const phoneScreen = phoneCard.querySelector('.phone-screen');
-            const phoneLayer1 = phoneCard.querySelectorAll('.phone-layer-1');
-            const phoneLayer2 = phoneCard.querySelector('.phone-layer-2');
-            gsap.to(phoneCard, { rotationY: 0, rotationX: 0, ease: 'power1.out' });
-            gsap.to([phone, phoneScreen, phoneLayer1, phoneLayer2], { x: 0, y: 0, ease: 'power1.out' });
-        };
-        if (phoneCard) {
-            phoneCard.addEventListener('mousemove', handlePhoneMouseMove);
-            phoneCard.addEventListener('mouseleave', handlePhoneMouseLeave);
-        }
-
-        // AI Card Parallax
-        const aiCard = aiCardRef.current;
-        const handleAiMouseMove = (e: MouseEvent) => {
-            if (!aiCard) return;
-            const aiGrid = aiCard.querySelector('.ai-grid');
-            const aiRings = aiCard.querySelectorAll('.ai-ring');
-            const aiCore = aiCard.querySelector('.ai-core');
-            const aiParticles = aiCard.querySelectorAll('.ai-particle');
-
-            const { left, top, width, height } = aiCard.getBoundingClientRect();
-            const x = (e.clientX - left - width / 2) / 20;
-            const y = (e.clientY - top - height / 2) / 20;
-            gsap.to(aiCard, { rotationY: x, rotationX: -y, transformPerspective: 1000, ease: 'power1.out' });
-            gsap.to(aiGrid, { x: -x * 2, y: -y * 2, ease: 'power1.out' });
-            gsap.to(aiRings, { x: x * 1, y: y * 1, ease: 'power1.out' });
-            gsap.to(aiCore, { x: x * 2, y: y * 2, ease: 'power1.out' });
-            gsap.to(aiParticles, { x: x * 3, y: y * 3, ease: 'power1.out' });
-        };
-        const handleAiMouseLeave = () => {
-            if (!aiCard) return;
-            const aiGrid = aiCard.querySelector('.ai-grid');
-            const aiRings = aiCard.querySelectorAll('.ai-ring');
-            const aiCore = aiCard.querySelector('.ai-core');
-            const aiParticles = aiCard.querySelectorAll('.ai-particle');
-            gsap.to(aiCard, { rotationY: 0, rotationX: 0, ease: 'power1.out' });
-            gsap.to([aiGrid, aiRings, aiCore, aiParticles], { x: 0, y: 0, ease: 'power1.out' });
-        };
-        if (aiCard) {
-            aiCard.addEventListener('mousemove', handleAiMouseMove);
-            aiCard.addEventListener('mouseleave', handleAiMouseLeave);
-        }
-
         return () => {
             trigger.kill();
-            if (phoneCard) {
-                phoneCard.removeEventListener('mousemove', handlePhoneMouseMove);
-                phoneCard.removeEventListener('mouseleave', handlePhoneMouseLeave);
-            }
-            if (aiCard) {
-                aiCard.removeEventListener('mousemove', handleAiMouseMove);
-                aiCard.removeEventListener('mouseleave', handleAiMouseLeave);
-            }
         };
-
     }, []);
 
     return (
         <section ref={gridRef} className="max-w-7xl mx-auto p-8 grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div ref={phoneCardRef} className="md:col-span-2 p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md flex flex-col justify-between [transform-style:preserve-3d]">
+            <div className="md:col-span-2 p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md flex flex-col justify-between">
                 <h3 className="text-2xl font-bold">Digital Identity</h3>
                 <p className="text-gray-400">Secure blockchain-based tourist ID with KYC & itinerary.</p>
-                <div className="mt-4 flex items-center justify-center [transform-style:preserve-3d]">
-                    <div className="phone-mockup w-48 h-96 bg-gray-800 rounded-3xl p-2 flex items-center justify-center [transform:translateZ(20px)]">
-                        <div className="phone-screen w-full h-full bg-[#0D1117] rounded-2xl flex flex-col font-mono [transform:translateZ(40px)] overflow-hidden relative border border-white/10">
+                <div className="mt-4 flex items-center justify-center">
+                    <div className="w-48 h-96 bg-gray-800 rounded-3xl p-2 flex items-center justify-center">
+                        <div className="w-full h-full bg-[#0D1117] rounded-2xl flex flex-col font-mono overflow-hidden relative border border-white/10">
                             {/* Glimmer Effect */}
                             <div className="absolute top-0 left-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-50 animate-glimmer pointer-events-none z-20"></div>
                             
@@ -313,9 +238,9 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
                                 </div>
                             </div>
 
-                            <div className="relative z-10 flex flex-col h-full p-3 [transform-style:preserve-3d]">
+                            <div className="relative z-10 flex flex-col h-full p-3">
                                 {/* Header */}
-                                <div className="phone-layer-1 flex items-center justify-between [transform:translateZ(20px)]">
+                                <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2">
                                         <div className="w-8 h-8 bg-cyan-400/20 rounded-full flex items-center justify-center border border-cyan-400/30"><User className="w-4 h-4 text-cyan-300"/></div>
                                         <div>
@@ -329,7 +254,7 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
                                 </div>
 
                                 {/* Main Content */}
-                                <div className="phone-layer-2 flex-grow grid grid-cols-2 gap-3 items-center my-4 [transform:translateZ(40px)]">
+                                <div className="flex-grow grid grid-cols-2 gap-3 items-center my-4">
                                     {/* QR Code */}
                                     <div className="bg-white/90 rounded-lg p-1 w-full aspect-square mx-auto relative overflow-hidden flex items-center justify-center">
                                         <QrCode className="w-full h-full text-black"/>
@@ -345,7 +270,7 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
                                 </div>
 
                                 {/* Footer Data */}
-                                <div className="phone-layer-1 text-xs space-y-1 text-gray-400 p-2 bg-black/20 rounded-md border border-white/10 [transform:translateZ(20px)]">
+                                <div className="text-xs space-y-1 text-gray-400 p-2 bg-black/20 rounded-md border border-white/10">
                                     <div className="flex justify-between items-center">
                                         <span className="text-gray-500">ID HASH</span>
                                         <span className="text-white font-semibold truncate">0x5a...f3</span>
@@ -360,28 +285,28 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
                     </div>
                 </div>
             </div>
-            <div ref={aiCardRef} className="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md flex flex-col justify-between text-center [transform-style:preserve-3d]">
+            <div className="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md flex flex-col justify-between text-center">
                 <h3 className="text-2xl font-bold">AI-Powered Safety</h3>
                 <p className="text-gray-400 mt-2">Neural core analyzing threats in real-time.</p>
-                <div className="relative flex-grow flex items-center justify-center min-h-[160px] my-4 [transform-style:preserve-3d]">
+                <div className="relative flex-grow flex items-center justify-center min-h-[160px] my-4">
                     {/* Background Grid */}
-                    <div className="ai-grid absolute inset-0 bg-[linear-gradient(to_right,theme(colors.cyan.900/50)_1px,transparent_1px),linear-gradient(to_bottom,theme(colors.cyan.900/50)_1px,transparent_1px)] bg-[size:1rem_1rem] [mask-image:radial-gradient(ellipse_at_center,white_20%,transparent_70%)] [transform:translateZ(-20px)]"></div>
+                    <div className="absolute inset-0 bg-[linear-gradient(to_right,theme(colors.cyan.900/50)_1px,transparent_1px),linear-gradient(to_bottom,theme(colors.cyan.900/50)_1px,transparent_1px)] bg-[size:1rem_1rem] [mask-image:radial-gradient(ellipse_at_center,white_20%,transparent_70%)]"></div>
                     
                     {/* Outer Rings */}
-                    <div className="ai-ring absolute w-48 h-48 border-2 border-cyan-500/20 rounded-full animate-[spin_20s_linear_infinite] [transform:translateZ(10px)]"></div>
-                    <div className="ai-ring absolute w-36 h-36 border border-cyan-500/20 rounded-full animate-[spin_15s_linear_infinite_reverse] [transform:translateZ(10px)]"></div>
+                    <div className="absolute w-48 h-48 border-2 border-cyan-500/20 rounded-full animate-[spin_20s_linear_infinite]"></div>
+                    <div className="absolute w-36 h-36 border border-cyan-500/20 rounded-full animate-[spin_15s_linear_infinite_reverse]"></div>
 
                     {/* Central Core */}
-                    <div className="ai-core absolute [transform:translateZ(30px)]">
+                    <div className="absolute">
                         <div className="absolute w-24 h-24 bg-gradient-radial from-cyan-400/30 to-transparent rounded-full animate-pulse-glow -translate-x-1/2 -translate-y-1/2"></div>
                         <div className="absolute w-8 h-8 bg-cyan-300 rounded-full shadow-[0_0_20px_4px_theme(colors.cyan.300)] -translate-x-1/2 -translate-y-1/2"></div>
                     </div>
 
                     {/* Data Particles/Nodes */}
-                    <div className="ai-particle absolute w-2 h-2 bg-cyan-200 rounded-full shadow-[0_0_10px_2px_theme(colors.cyan.300)] animate-particle-1 [transform:translateZ(50px)]"></div>
-                    <div className="ai-particle absolute w-2 h-2 bg-cyan-200 rounded-full shadow-[0_0_10px_2px_theme(colors.cyan.300)] animate-particle-2 [transform:translateZ(50px)]"></div>
-                    <div className="ai-particle absolute w-2 h-2 bg-cyan-100 rounded-full shadow-[0_0_10px_2px_theme(colors.cyan.300)] animate-particle-3 [transform:translateZ(50px)]"></div>
-                    <div className="ai-particle absolute w-1.5 h-1.5 bg-blue-300 rounded-full shadow-[0_0_8px_1px_theme(colors.blue.300)] animate-particle-4 [transform:translateZ(50px)]"></div>
+                    <div className="absolute w-2 h-2 bg-cyan-200 rounded-full shadow-[0_0_10px_2px_theme(colors.cyan.300)] animate-particle-1"></div>
+                    <div className="absolute w-2 h-2 bg-cyan-200 rounded-full shadow-[0_0_10px_2px_theme(colors.cyan.300)] animate-particle-2"></div>
+                    <div className="absolute w-2 h-2 bg-cyan-100 rounded-full shadow-[0_0_10px_2px_theme(colors.cyan.300)] animate-particle-3"></div>
+                    <div className="absolute w-1.5 h-1.5 bg-blue-300 rounded-full shadow-[0_0_8px_1px_theme(colors.blue.300)] animate-particle-4"></div>
                 </div>
                 <div className="p-2 bg-green-500/10 rounded-lg border border-green-500/20"><div className="flex items-center justify-center gap-2"><Cpu className="w-4 h-4 text-green-400"/><p className="text-sm font-semibold text-green-400">SYSTEM ONLINE</p></div></div>
             </div>
