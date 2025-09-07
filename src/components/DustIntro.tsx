@@ -111,8 +111,8 @@ export const DustIntro = () => {
 
         // 2. Glitchy solidification
         tl.to(particlesRef.current, {
-            x: '+=random(-3, 3)',
-            y: '+=random(-3, 3)',
+            x: (i, target) => Number(gsap.getProperty(target, "x")) + gsap.utils.random(-3, 3),
+            y: (i, target) => Number(gsap.getProperty(target, "y")) + gsap.utils.random(-3, 3),
             duration: 0.05,
             repeat: 8,
             yoyo: true,
