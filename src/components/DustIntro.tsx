@@ -111,8 +111,8 @@ export const DustIntro = () => {
 
         // 2. Glitchy solidification
         tl.to(particlesRef.current, {
-            x: '+=Math.random() * 6 - 3',
-            y: '+=Math.random() * 6 - 3',
+            x: '+=random(-3, 3)',
+            y: '+=random(-3, 3)',
             duration: 0.05,
             repeat: 8,
             yoyo: true,
