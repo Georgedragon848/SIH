@@ -266,50 +266,57 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
                 <p className="text-gray-400">A secure, verifiable identity for every citizen and tourist, stored on a decentralized ledger.</p>
                 <div className="mt-4 flex items-center justify-center [transform-style:preserve-3d]">
                     <div className="phone-mockup w-48 h-96 bg-gray-800 rounded-3xl p-2 flex items-center justify-center [transform:translateZ(20px)]">
-                        <div className="phone-screen w-full h-full bg-[#0D1117] rounded-2xl flex flex-col p-3 font-mono [transform:translateZ(40px)] overflow-hidden">
-                            {/* Header */}
-                            <div className="flex items-center gap-2 pb-2 border-b border-cyan-400/20">
-                                <div className="w-8 h-8 bg-cyan-400/20 rounded-full flex items-center justify-center border border-cyan-400/30">
-                                    <User className="w-4 h-4 text-cyan-300"/>
+                        <div className="phone-screen w-full h-full bg-[#0D1117] rounded-2xl flex flex-col font-mono [transform:translateZ(40px)] overflow-hidden relative">
+                            {/* Background Grid */}
+                            <div className="absolute inset-0 bg-[linear-gradient(to_right,theme(colors.cyan.900/50)_1px,transparent_1px),linear-gradient(to_bottom,theme(colors.cyan.900/50)_1px,transparent_1px)] bg-[size:20px_20px] [mask-image:radial-gradient(ellipse_50%_50%_at_50%_50%,#000_60%,transparent_100%)]"></div>
+                            
+                            <div className="relative z-10 flex flex-col h-full p-1.5">
+                                {/* Header */}
+                                <div className="flex items-center gap-2 p-1.5">
+                                    <div className="w-8 h-8 bg-cyan-400/20 rounded-full flex items-center justify-center border border-cyan-400/30">
+                                        <User className="w-4 h-4 text-cyan-300"/>
+                                    </div>
+                                    <div>
+                                        <p className="font-bold text-sm text-white">Aarav Sharma</p>
+                                        <p className="text-xs text-gray-400">Citizen ID</p>
+                                    </div>
                                 </div>
-                                <div>
-                                    <p className="font-bold text-sm text-white">Aarav Sharma</p>
-                                    <p className="text-xs text-gray-400">Citizen ID</p>
-                                </div>
-                            </div>
 
-                            {/* QR Code Section */}
-                            <div className="flex-grow flex flex-col items-center justify-center my-3 relative">
-                                <div className="p-2 bg-white rounded-lg">
-                                    <QrCode className="w-28 h-28 text-black"/>
+                                {/* QR Code Section */}
+                                <div className="p-2 mt-2">
+                                    <div className="bg-white/90 rounded-lg p-1.5 w-32 h-32 mx-auto">
+                                        <QrCode className="w-full h-full text-black"/>
+                                    </div>
                                 </div>
-                                <div className="absolute top-0 left-0 w-full h-full overflow-hidden rounded-lg">
-                                    <div className="absolute top-0 w-full h-0.5 bg-cyan-400 animate-scan shadow-[0_0_10px_theme(colors.cyan.400)]"></div>
-                                </div>
-                                <p className="text-xs mt-2 text-gray-500">Align QR code within frame</p>
-                            </div>
 
-                            {/* Details Section */}
-                            <div className="text-xs space-y-2 text-gray-400 mb-3">
-                                <div className="flex justify-between">
-                                    <span>ID Number</span>
-                                    <span className="text-white">987-654-321</span>
+                                {/* Biometric Signature */}
+                                <div className="px-2 mt-4">
+                                    <p className="text-xs text-cyan-400 mb-1">Biometric Signature</p>
+                                    <div className="h-10 bg-black/20 rounded-md p-1">
+                                        <svg className="w-full h-full" preserveAspectRatio="none" viewBox="0 0 120 30">
+                                            <path d="M0 15 L10 15 L15 25 L25 5 L35 20 L45 12 L55 18 L65 8 L75 22 L85 15 L95 18 L105 10 L110 15 L120 15" stroke="#06b6d4" strokeWidth="1.5" fill="none" strokeDasharray="500" strokeDashoffset="500" className="animate-draw-line" />
+                                        </svg>
+                                    </div>
                                 </div>
-                                <div className="flex justify-between">
-                                    <span>Issued</span>
-                                    <span className="text-white">2024-01-15</span>
-                                </div>
-                                <div className="flex justify-between items-center">
-                                    <span>Bio-Hash</span>
-                                    <span className="text-white truncate">0x7a...f3c1</span>
-                                </div>
-                            </div>
 
-                            {/* Status Footer */}
-                            <div className="p-2 bg-green-500/10 rounded-lg border border-green-500/20">
-                                <div className="flex items-center justify-center gap-2">
-                                    <Shield className="w-4 h-4 text-green-400"/>
-                                    <p className="text-sm font-semibold text-green-400">IDENTITY VERIFIED</p>
+                                {/* Details Section */}
+                                <div className="text-xs space-y-1 text-gray-400 p-2 mt-auto">
+                                    <div className="flex justify-between">
+                                        <span>ID Hash</span>
+                                        <span className="text-white">987-654-321</span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                        <span>Block Confirmed</span>
+                                        <span className="text-white">#8,456,133</span>
+                                    </div>
+                                </div>
+
+                                {/* Status Footer */}
+                                <div className="p-2 bg-green-500/10 rounded-lg border border-green-500/20">
+                                    <div className="flex items-center justify-center gap-2">
+                                        <Shield className="w-4 h-4 text-green-400"/>
+                                        <p className="text-sm font-semibold text-green-400">CHAIN VERIFIED</p>
+                                    </div>
                                 </div>
                             </div>
                         </div>

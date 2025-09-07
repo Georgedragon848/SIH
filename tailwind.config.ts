@@ -94,12 +94,16 @@ export default {
         "scan": {
           '0%, 100%': { transform: 'translateY(0px)' },
           '50%': { transform: 'translateY(140px)' },
+        },
+        "draw-line": {
+          'to': { 'stroke-dashoffset': '0' },
         }
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "scan": "scan 3s ease-in-out infinite",
+        "draw-line": "draw-line 2s ease-in-out infinite alternate",
       },
     },
   },
