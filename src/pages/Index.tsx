@@ -14,7 +14,7 @@ const scenarios = {
     title: "Trekker Off-Route",
     threat: "Moderate",
     threatColor: "text-yellow-400",
-    data: { vitals: 88, identity: "Verified", signal: 76, responseTime: 12, agents: 4 },
+    data: { identity: "Verified", signal: 76, responseTime: 12, agents: 4 },
     events: [
       { time: "00:01", text: "Geofence breach detected: Path deviation > 500m." },
       { time: "00:15", text: "Biometrics stable. Heart rate slightly elevated." },
@@ -28,7 +28,7 @@ const scenarios = {
     title: "Restricted Zone Entry",
     threat: "High",
     threatColor: "text-orange-400",
-    data: { vitals: 95, identity: "Verified", signal: 92, responseTime: 5, agents: 8 },
+    data: { identity: "Verified", signal: 92, responseTime: 5, agents: 8 },
     events: [
         { time: "00:01", text: "Restricted zone geofence breached." },
         { time: "00:10", text: "High velocity detected. Subject is not slowing." },
@@ -42,7 +42,7 @@ const scenarios = {
     title: "Medical SOS",
     threat: "Critical",
     threatColor: "text-red-400",
-    data: { vitals: 62, identity: "Verified", signal: 45, responseTime: 2, agents: 12 },
+    data: { identity: "Verified", signal: 45, responseTime: 2, agents: 12 },
     events: [
         { time: "00:01", text: "SOS signal received. Manual activation." },
         { time: "00:05", text: "Vitals dropping. Heart rate erratic." },
@@ -238,6 +238,7 @@ const HeroGlobe = () => {
 
 const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenarios) => void }) => {
     const gridRef = useRef<HTMLDivElement>(null);
+    const phoneCardRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         gsap.from(gridRef.current!.children, {
@@ -251,16 +252,45 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
                 start: 'top 80%',
             }
         });
+
+        const card = phoneCardRef.current;
+        if (!card) return;
+        const phone = card.querySelector('.phone-mockup');
+        const phoneScreen = card.querySelector('.phone-screen');
+
+        const handleMouseMove = (e: MouseEvent) => {
+            const { left, top, width, height } = card.getBoundingClientRect();
+            const x = (e.clientX - left - width / 2) / 25;
+            const y = (e.clientY - top - height / 2) / 25;
+            gsap.to(card, { rotationY: x, rotationX: -y, transformPerspective: 1000, ease: 'power1.out' });
+            gsap.to(phone, { x: x * 0.5, y: y * 0.5, ease: 'power1.out' });
+            gsap.to(phoneScreen, { x: x, y: y, ease: 'power1.out' });
+        };
+
+        const handleMouseLeave = () => {
+            gsap.to(card, { rotationY: 0, rotationX: 0, ease: 'power1.out' });
+            gsap.to(phone, { x: 0, y: 0, ease: 'power1.out' });
+            gsap.to(phoneScreen, { x: 0, y: 0, ease: 'power1.out' });
+        };
+
+        card.addEventListener('mousemove', handleMouseMove);
+        card.addEventListener('mouseleave', handleMouseLeave);
+
+        return () => {
+            card.removeEventListener('mousemove', handleMouseMove);
+            card.removeEventListener('mouseleave', handleMouseLeave);
+        };
+
     }, []);
 
     return (
         <section ref={gridRef} className="max-w-7xl mx-auto p-8 grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="md:col-span-2 p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md flex flex-col justify-between">
+            <div ref={phoneCardRef} className="md:col-span-2 p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md flex flex-col justify-between [transform-style:preserve-3d]">
                 <h3 className="text-2xl font-bold">Blockchain Digital ID</h3>
                 <p className="text-gray-400">A secure, verifiable identity for every citizen and tourist, stored on a decentralized ledger.</p>
-                <div className="mt-4 flex items-center justify-center">
-                    <div className="w-48 h-96 bg-gray-800 rounded-3xl p-2 flex items-center justify-center">
-                        <div className="w-full h-full bg-[#0A0A10] rounded-2xl flex flex-col items-center p-4 gap-4">
+                <div className="mt-4 flex items-center justify-center [transform-style:preserve-3d]">
+                    <div className="phone-mockup w-48 h-96 bg-gray-800 rounded-3xl p-2 flex items-center justify-center [transform:translateZ(20px)]">
+                        <div className="phone-screen w-full h-full bg-[#0A0A10] rounded-2xl flex flex-col items-center p-4 gap-4 [transform:translateZ(40px)]">
                             <User className="w-16 h-16 text-cyan-400"/>
                             <p className="font-bold">Aarav Sharma</p>
                             <div className="w-full h-16 bg-white/10 rounded-lg flex items-center justify-center"><Shield className="w-8 h-8 text-green-400"/></div>
@@ -279,13 +309,15 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
                 <h3 className="text-2xl font-bold">Decentralized & Secure</h3>
                 <p className="text-gray-400 mt-2">Your data is yours. Built on a private blockchain for ultimate privacy and security.</p>
             </div>
-            <div className="md:col-span-2 p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md">
-                <h3 className="text-2xl font-bold">Command Center Simulation</h3>
-                <p className="text-gray-400 mb-4">Experience how our system responds to real-world scenarios. Click to simulate an event.</p>
+            <div className="md:col-span-2 p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md flex flex-col justify-between">
+                <div>
+                    <h3 className="text-2xl font-bold">Command Center Simulation</h3>
+                    <p className="text-gray-400 mb-4">Experience how our system responds to real-world scenarios. Click to simulate an event.</p>
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <button onClick={() => onSimulate('trekker')} className="p-4 rounded-lg bg-yellow-500/10 hover:bg-yellow-500/20 transition-colors">Trekker Off-Route</button>
-                    <button onClick={() => onSimulate('biker')} className="p-4 rounded-lg bg-orange-500/10 hover:bg-orange-500/20 transition-colors">Restricted Zone</button>
-                    <button onClick={() => onSimulate('medical')} className="p-4 rounded-lg bg-red-500/10 hover:bg-red-500/20 transition-colors">Medical SOS</button>
+                    <button onClick={() => onSimulate('trekker')} className="p-4 rounded-lg bg-yellow-500/10 hover:bg-yellow-500/20 transition-colors border border-yellow-500/20 hover:border-yellow-500/50">Trekker Off-Route</button>
+                    <button onClick={() => onSimulate('biker')} className="p-4 rounded-lg bg-orange-500/10 hover:bg-orange-500/20 transition-colors border border-orange-500/20 hover:border-orange-500/50">Restricted Zone</button>
+                    <button onClick={() => onSimulate('medical')} className="p-4 rounded-lg bg-red-500/10 hover:bg-red-500/20 transition-colors border border-red-500/20 hover:border-red-500/50">Medical SOS</button>
                 </div>
             </div>
         </section>
@@ -340,11 +372,10 @@ const CommandCenterModal = ({ scenario, onClose }: { scenario: typeof scenarios[
 
         tl.fromTo(modal, { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'expo.out' });
         
-        // Animate counters
         const counters = scenario.data;
         for (const key in counters) {
             const el = counterRefs.current[key];
-            if (el) {
+            if (el && key !== 'identity') {
                 tl.fromTo(el, { textContent: 0 }, {
                     textContent: counters[key as keyof typeof counters],
                     duration: 1,
@@ -354,7 +385,6 @@ const CommandCenterModal = ({ scenario, onClose }: { scenario: typeof scenarios[
             }
         }
 
-        // Animate event log
         const logItems = eventLogRef.current?.children;
         if (logItems) {
             tl.fromTo(logItems, { opacity: 0, y: 10 }, { opacity: 1, y: 0, stagger: 0.5, duration: 0.5 }, "-=0.5");
@@ -379,29 +409,18 @@ const CommandCenterModal = ({ scenario, onClose }: { scenario: typeof scenarios[
                 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 flex-grow min-h-0">
                     {/* Left Column: Stats */}
-                    <div className="lg:col-span-1 space-y-4">
-                        <div className="bg-black/20 p-4 rounded-lg border border-white/10">
-                            <p className="text-sm text-gray-400">Vitals Score</p>
-                            <div className="flex items-baseline gap-2">
-                                <span ref={el => counterRefs.current.vitals = el} className="text-4xl font-bold text-cyan-300">0</span>
-                                <svg width="100" height="30" viewBox="0 0 100 30" className="opacity-50">
-                                    <path d="M0 15 L10 15 L15 25 L25 5 L35 20 L40 15 L50 15 L55 10 L65 28 L75 12 L80 15 L100 15" stroke="#00BFFF" fill="none" strokeWidth="1.5"/>
-                                </svg>
-                            </div>
-                        </div>
+                    <div className="lg:col-span-1 flex flex-col gap-4">
                         <div className="bg-black/20 p-4 rounded-lg border border-white/10">
                             <p className="text-sm text-gray-400">Identity</p>
                             <span className="text-2xl font-bold text-green-400">{scenario.data.identity}</span>
                         </div>
-                        <div className="grid grid-cols-2 gap-4">
-                            <div className="bg-black/20 p-4 rounded-lg border border-white/10">
-                                <p className="text-sm text-gray-400">Signal</p>
-                                <span ref={el => counterRefs.current.signal = el} className="text-2xl font-bold text-cyan-300">0</span>%
-                            </div>
-                            <div className="bg-black/20 p-4 rounded-lg border border-white/10">
-                                <p className="text-sm text-gray-400">Response</p>
-                                <span ref={el => counterRefs.current.responseTime = el} className="text-2xl font-bold text-cyan-300">0</span> min
-                            </div>
+                        <div className="bg-black/20 p-4 rounded-lg border border-white/10">
+                            <p className="text-sm text-gray-400">Signal Strength</p>
+                            <span ref={el => counterRefs.current.signal = el} className="text-2xl font-bold text-cyan-300">0</span>%
+                        </div>
+                        <div className="bg-black/20 p-4 rounded-lg border border-white/10">
+                            <p className="text-sm text-gray-400">Response Time</p>
+                            <span ref={el => counterRefs.current.responseTime = el} className="text-2xl font-bold text-cyan-300">0</span> min
                         </div>
                         <div className="bg-black/20 p-4 rounded-lg border border-white/10">
                             <p className="text-sm text-gray-400">Agents Dispatched</p>
