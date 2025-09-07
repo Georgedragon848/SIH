@@ -76,43 +76,42 @@ export default {
       },
       keyframes: {
         "accordion-down": {
-          from: {
-            height: "0",
-          },
-          to: {
-            height: "var(--radix-accordion-content-height)",
-          },
+          from: { height: "0" },
+          to: { height: "var(--radix-accordion-content-height)" },
         },
         "accordion-up": {
-          from: {
-            height: "var(--radix-accordion-content-height)",
-          },
-          to: {
-            height: "0",
-          },
+          from: { height: "var(--radix-accordion-content-height)" },
+          to: { height: "0" },
         },
         "scan": {
-          '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(140px)' },
+          '0%': { transform: 'translateY(-10%)' },
+          '100%': { transform: 'translateY(100%)' },
         },
-        "draw-line": {
-          'to': { 'stroke-dashoffset': '0' },
+        "pulse-glow": {
+          '0%, 100%': { transform: 'scale(1)', boxShadow: '0 0 20px 5px rgba(0, 255, 255, 0.3)' },
+          '50%': { transform: 'scale(1.05)', boxShadow: '0 0 30px 10px rgba(0, 255, 255, 0.5)' },
         },
-        "bar-pulse": {
-          '0%, 100%': { height: '20%' },
-          '50%': { height: '100%' },
-        }
+        "particle-orbit-1": {
+          '0%': { transform: 'rotate(0deg) translateX(60px) rotate(0deg) scale(1)' },
+          '100%': { transform: 'rotate(360deg) translateX(60px) rotate(-360deg) scale(1.2)' },
+        },
+        "particle-orbit-2": {
+          '0%': { transform: 'rotate(120deg) translateX(80px) rotate(-120deg) scale(1)' },
+          '100%': { transform: 'rotate(480deg) translateX(80px) rotate(-480deg) scale(0.8)' },
+        },
+        "particle-orbit-3": {
+          '0%': { transform: 'rotate(240deg) translateX(70px) rotate(-240deg) scale(0.9)' },
+          '100%': { transform: 'rotate(600deg) translateX(70px) rotate(-600deg) scale(1.1)' },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
-        "scan": "scan 3s ease-in-out infinite",
-        "draw-line": "draw-line 2s ease-in-out infinite alternate",
-        "bar-1": "bar-pulse 2s ease-in-out infinite",
-        "bar-2": "bar-pulse 2s ease-in-out 0.2s infinite",
-        "bar-3": "bar-pulse 2s ease-in-out 0.4s infinite",
-        "bar-4": "bar-pulse 2s ease-in-out 0.6s infinite",
-        "bar-5": "bar-pulse 2s ease-in-out 0.8s infinite",
+        "qr-scan": "scan 2.5s ease-in-out infinite alternate",
+        "pulse-glow": "pulse-glow 4s ease-in-out infinite",
+        "particle-1": "particle-orbit-1 8s linear infinite",
+        "particle-2": "particle-orbit-2 10s linear infinite",
+        "particle-3": "particle-orbit-3 12s linear infinite",
       },
     },
   },

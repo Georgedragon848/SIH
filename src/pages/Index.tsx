@@ -197,8 +197,6 @@ const HeroSection = () => {
 const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenarios) => void }) => {
     const gridRef = useRef<HTMLDivElement>(null);
     const phoneCardRef = useRef<HTMLDivElement>(null);
-    const safetyScoreCircleRef = useRef<SVGCircleElement>(null);
-    const safetyScoreTextRef = useRef<SVGTSpanElement>(null);
 
     useEffect(() => {
         const trigger = ScrollTrigger.create({
@@ -212,23 +210,6 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
                     duration: 0.8,
                     ease: 'expo.out',
                 });
-
-                // Animate safety score
-                if (safetyScoreCircleRef.current && safetyScoreTextRef.current) {
-                    const score = 92; // Example score
-                    const radius = 40;
-                    const circumference = 2 * Math.PI * radius;
-                    const finalOffset = circumference - (score / 100) * circumference;
-                    
-                    gsap.fromTo(safetyScoreCircleRef.current, 
-                        { strokeDashoffset: circumference }, 
-                        { strokeDashoffset: finalOffset, duration: 1.5, ease: 'power3.out', delay: 0.5 }
-                    );
-                    gsap.fromTo(safetyScoreTextRef.current, 
-                        { textContent: 0 }, 
-                        { textContent: score, duration: 1.5, ease: 'power3.out', roundProps: 'textContent', delay: 0.5 }
-                    );
-                }
                 self.kill(); // Run animation only once
             }
         });
@@ -281,14 +262,17 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
                                         <p className="text-xs text-gray-400">Tourist ID</p>
                                     </div>
                                 </div>
-                                <div className="p-2 mt-4 flex-grow flex flex-col items-center justify-center">
-                                    <div className="bg-white/90 rounded-lg p-1.5 w-32 h-32 mx-auto"><QrCode className="w-full h-full text-black"/></div>
+                                <div className="p-2 mt-4 flex-grow flex flex-col items-center justify-center relative">
+                                    <div className="bg-white/90 rounded-lg p-1.5 w-32 h-32 mx-auto relative overflow-hidden">
+                                        <QrCode className="w-full h-full text-black"/>
+                                        <div className="absolute top-0 left-0 w-full h-1 bg-cyan-300/80 animate-qr-scan shadow-[0_0_10px_2px_theme(colors.cyan.300)]"></div>
+                                    </div>
                                 </div>
                                 <div className="text-xs space-y-1 text-gray-400 p-2 mt-4">
                                     <div className="flex justify-between"><span className="text-gray-500">ID Hash</span><span className="text-white">987-654-321</span></div>
                                     <div className="flex justify-between"><span className="text-gray-500">Block</span><span className="text-white">#8,456,133</span></div>
                                 </div>
-                                <div className="p-2 bg-green-500/10 rounded-lg border border-green-500/20"><div className="flex items-center justify-center gap-2"><Shield className="w-4 h-4 text-green-400"/><p className="text-sm font-semibold text-green-400">CHAIN VERIFIED</p></div></div>
+                                <div className="p-2 bg-green-500/10 rounded-lg border border-green-500/20 animate-pulse"><div className="flex items-center justify-center gap-2"><Shield className="w-4 h-4 text-green-400"/><p className="text-sm font-semibold text-green-400">CHAIN VERIFIED</p></div></div>
                             </div>
                         </div>
                     </div>
@@ -296,17 +280,15 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
             </div>
             <div className="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md flex flex-col justify-between text-center">
                 <h3 className="text-2xl font-bold">AI-Powered Safety</h3>
-                <p className="text-gray-400 mt-2">Tourist Safety Score + anomaly detection.</p>
+                <p className="text-gray-400 mt-2">Neural core analyzing threats in real-time.</p>
                 <div className="relative flex-grow flex items-center justify-center min-h-[160px]">
-                    <svg width="120" height="120" viewBox="0 0 100 100" className="mx-auto">
-                        <circle className="text-cyan-500/10" stroke="currentColor" strokeWidth="8" fill="transparent" r="40" cx="50" cy="50"/>
-                        <circle ref={safetyScoreCircleRef} className="text-cyan-400" stroke="currentColor" strokeWidth="8" fill="transparent" r="40" cx="50" cy="50" strokeDasharray={2 * Math.PI * 40} strokeDashoffset={2 * Math.PI * 40} strokeLinecap="round" transform="rotate(-90 50 50)"/>
-                        <text x="50%" y="50%" textAnchor="middle" dy=".3em" className="text-2xl font-bold fill-white">
-                            <tspan ref={safetyScoreTextRef}>0</tspan>
-                        </text>
-                    </svg>
+                    <div className="absolute w-40 h-40 bg-gradient-radial from-cyan-500/10 to-transparent rounded-full"></div>
+                    <div className="absolute w-24 h-24 bg-cyan-400/20 rounded-full animate-pulse-glow"></div>
+                    <div className="absolute w-1 h-1 bg-cyan-200 rounded-full shadow-[0_0_10px_2px_theme(colors.cyan.300)] animate-particle-1"></div>
+                    <div className="absolute w-1 h-1 bg-cyan-200 rounded-full shadow-[0_0_10px_2px_theme(colors.cyan.300)] animate-particle-2"></div>
+                    <div className="absolute w-1.5 h-1.5 bg-cyan-100 rounded-full shadow-[0_0_10px_2px_theme(colors.cyan.300)] animate-particle-3"></div>
                 </div>
-                <div className="p-2 bg-green-500/10 rounded-lg border border-green-500/20"><div className="flex items-center justify-center gap-2"><Cpu className="w-4 h-4 text-green-400"/><p className="text-sm font-semibold text-green-400">ANOMALY DETECTION ACTIVE</p></div></div>
+                <div className="p-2 bg-green-500/10 rounded-lg border border-green-500/20"><div className="flex items-center justify-center gap-2"><Cpu className="w-4 h-4 text-green-400"/><p className="text-sm font-semibold text-green-400">SYSTEM ONLINE</p></div></div>
             </div>
             <div className="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md flex flex-col justify-center items-center text-center">
                 <h3 className="text-2xl font-bold">Geo-Fencing & Danger Zones</h3>
