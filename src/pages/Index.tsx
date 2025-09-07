@@ -10,9 +10,48 @@ gsap.registerPlugin(ScrollTrigger);
 
 // --- DATA FOR SIMULATION ---
 const scenarios = {
-  trekker: { title: "Trekker Off-Route", threat: "Moderate", threatColor: "text-yellow-400", data: { vitals: 88, identity: "Verified", signal: 76, responseTime: 12, agents: 4 } },
-  biker: { title: "Restricted Zone Entry", threat: "High", threatColor: "text-orange-400", data: { vitals: 95, identity: "Verified", signal: 92, responseTime: 5, agents: 8 } },
-  medical: { title: "Medical SOS", threat: "Critical", threatColor: "text-red-400", data: { vitals: 62, identity: "Verified", signal: 45, responseTime: 2, agents: 12 } },
+  trekker: {
+    title: "Trekker Off-Route",
+    threat: "Moderate",
+    threatColor: "text-yellow-400",
+    data: { vitals: 88, identity: "Verified", signal: 76, responseTime: 12, agents: 4 },
+    events: [
+      { time: "00:01", text: "Geofence breach detected: Path deviation > 500m." },
+      { time: "00:15", text: "Biometrics stable. Heart rate slightly elevated." },
+      { time: "01:30", text: "No response to automated communication check." },
+      { time: "02:00", text: "Dispatching drone for aerial reconnaissance." },
+      { time: "05:12", text: "Visual contact established. Subject appears disoriented." },
+      { time: "06:00", text: "Ground team dispatched to subject's location." }
+    ]
+  },
+  biker: {
+    title: "Restricted Zone Entry",
+    threat: "High",
+    threatColor: "text-orange-400",
+    data: { vitals: 95, identity: "Verified", signal: 92, responseTime: 5, agents: 8 },
+    events: [
+        { time: "00:01", text: "Restricted zone geofence breached." },
+        { time: "00:10", text: "High velocity detected. Subject is not slowing." },
+        { time: "00:30", text: "Automated warning broadcast to subject's device." },
+        { time: "01:00", text: "No change in trajectory. Alerting local authorities." },
+        { time: "02:30", text: "Authorities have established a perimeter." },
+        { time: "04:15", text: "Subject apprehended. Situation resolved." }
+    ]
+  },
+  medical: {
+    title: "Medical SOS",
+    threat: "Critical",
+    threatColor: "text-red-400",
+    data: { vitals: 62, identity: "Verified", signal: 45, responseTime: 2, agents: 12 },
+    events: [
+        { time: "00:01", text: "SOS signal received. Manual activation." },
+        { time: "00:05", text: "Vitals dropping. Heart rate erratic." },
+        { time: "00:15", text: "Pinpointing location. Signal weak." },
+        { time: "00:45", text: "Location locked. Air ambulance dispatched." },
+        { time: "01:30", text: "Local emergency services notified and en route." },
+        { time: "02:00", text: "Air ambulance ETA: 3 minutes." }
+    ]
+  },
 };
 
 // --- MAIN PAGE COMPONENT ---
@@ -293,65 +332,103 @@ const TechDiagrams = () => {
 const CommandCenterModal = ({ scenario, onClose }: { scenario: typeof scenarios[keyof typeof scenarios], onClose: () => void }) => {
     const modalRef = useRef<HTMLDivElement>(null);
     const counterRefs = useRef<{ [key: string]: HTMLSpanElement | null }>({});
+    const eventLogRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         const modal = modalRef.current;
-        gsap.fromTo(modal, { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'expo.out' });
+        const tl = gsap.timeline();
+
+        tl.fromTo(modal, { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'expo.out' });
         
+        // Animate counters
         const counters = scenario.data;
-        const tl = gsap.timeline({delay: 0.5});
         for (const key in counters) {
             const el = counterRefs.current[key];
             if (el) {
                 tl.fromTo(el, { textContent: 0 }, {
                     textContent: counters[key as keyof typeof counters],
-                    duration: 1.5,
-                    ease: 'expo.out',
+                    duration: 1,
+                    ease: 'power3.out',
                     roundProps: 'textContent'
-                }, "-=1.4");
+                }, "<0.2");
             }
         }
+
+        // Animate event log
+        const logItems = eventLogRef.current?.children;
+        if (logItems) {
+            tl.fromTo(logItems, { opacity: 0, y: 10 }, { opacity: 1, y: 0, stagger: 0.5, duration: 0.5 }, "-=0.5");
+        }
+
     }, [scenario]);
 
     const handleClose = () => {
-        gsap.to(modalRef.current, { opacity: 0, scale: 0.9, duration: 0.3, ease: 'expo.in', onComplete: onClose });
+        gsap.to(modalRef.current, { opacity: 0, scale: 0.95, duration: 0.3, ease: 'expo.in', onComplete: onClose });
     };
 
     return (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-md z-[5000] flex items-center justify-center p-4">
-            <div ref={modalRef} className="w-full max-w-4xl bg-[#0A0A10]/80 border border-white/20 rounded-2xl p-8">
-                <div className="flex justify-between items-start">
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-md z-[5000] flex items-center justify-center p-4 font-mono">
+            <div ref={modalRef} className="w-full max-w-6xl h-[90vh] bg-[#0A0A10]/80 border border-cyan-400/20 rounded-2xl p-6 flex flex-col">
+                <div className="flex justify-between items-start mb-4">
                     <div>
-                        <h2 className="text-3xl font-bold">{scenario.title}</h2>
+                        <h2 className="text-2xl font-bold text-cyan-300">{scenario.title}</h2>
                         <p className={`font-semibold ${scenario.threatColor}`}>Threat Level: {scenario.threat}</p>
                     </div>
-                    <button onClick={handleClose} className="p-2 rounded-full hover:bg-white/10"><X/></button>
+                    <button onClick={handleClose} className="p-2 rounded-full hover:bg-white/10 transition-colors"><X className="text-gray-400"/></button>
                 </div>
-                <div className="mt-8 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-                    <div>
-                        <BarChart className="w-10 h-10 mx-auto text-cyan-400"/>
-                        <p className="mt-2 text-gray-400">Vitals Score</p>
-                        <span ref={el => counterRefs.current.vitals = el} className="text-3xl font-bold">0</span>
+                
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 flex-grow min-h-0">
+                    {/* Left Column: Stats */}
+                    <div className="lg:col-span-1 space-y-4">
+                        <div className="bg-black/20 p-4 rounded-lg border border-white/10">
+                            <p className="text-sm text-gray-400">Vitals Score</p>
+                            <div className="flex items-baseline gap-2">
+                                <span ref={el => counterRefs.current.vitals = el} className="text-4xl font-bold text-cyan-300">0</span>
+                                <svg width="100" height="30" viewBox="0 0 100 30" className="opacity-50">
+                                    <path d="M0 15 L10 15 L15 25 L25 5 L35 20 L40 15 L50 15 L55 10 L65 28 L75 12 L80 15 L100 15" stroke="#00BFFF" fill="none" strokeWidth="1.5"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div className="bg-black/20 p-4 rounded-lg border border-white/10">
+                            <p className="text-sm text-gray-400">Identity</p>
+                            <span className="text-2xl font-bold text-green-400">{scenario.data.identity}</span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="bg-black/20 p-4 rounded-lg border border-white/10">
+                                <p className="text-sm text-gray-400">Signal</p>
+                                <span ref={el => counterRefs.current.signal = el} className="text-2xl font-bold text-cyan-300">0</span>%
+                            </div>
+                            <div className="bg-black/20 p-4 rounded-lg border border-white/10">
+                                <p className="text-sm text-gray-400">Response</p>
+                                <span ref={el => counterRefs.current.responseTime = el} className="text-2xl font-bold text-cyan-300">0</span> min
+                            </div>
+                        </div>
+                        <div className="bg-black/20 p-4 rounded-lg border border-white/10">
+                            <p className="text-sm text-gray-400">Agents Dispatched</p>
+                            <span ref={el => counterRefs.current.agents = el} className="text-2xl font-bold text-cyan-300">0</span>
+                        </div>
                     </div>
-                    <div>
-                        <Shield className="w-10 h-10 mx-auto text-cyan-400"/>
-                        <p className="mt-2 text-gray-400">Identity</p>
-                        <span className="text-3xl font-bold text-green-400">{scenario.data.identity}</span>
+
+                    {/* Right Column: Map and Log */}
+                    <div className="lg:col-span-2 flex flex-col gap-6 min-h-0">
+                        <div className="bg-black/20 p-4 rounded-lg border border-white/10 flex-grow-[2] relative overflow-hidden">
+                            <p className="absolute top-4 left-4 text-sm text-gray-400">Geolocation Tracking</p>
+                            <MapPin className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 text-red-500 z-10"/>
+                            <div className="absolute top-1/2 left-1/2 w-24 h-24 -mt-12 -ml-12 rounded-full bg-red-500/20 animate-ping"></div>
+                            <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(0,191,255,0.1)_1px,transparent_1px),linear-gradient(to_bottom,rgba(0,191,255,0.1)_1px,transparent_1px)] bg-[size:2rem_2rem]"></div>
+                        </div>
+                        <div className="bg-black/20 p-4 rounded-lg border border-white/10 flex-grow-[3] flex flex-col min-h-0">
+                            <p className="text-sm text-gray-400 mb-2 flex-shrink-0">Event Log</p>
+                            <div ref={eventLogRef} className="space-y-2 overflow-y-auto pr-2">
+                                {scenario.events.map((event, index) => (
+                                    <div key={index} className="flex gap-4 text-sm">
+                                        <span className="text-gray-500">{event.time}</span>
+                                        <p className="text-gray-300">{event.text}</p>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
                     </div>
-                    <div>
-                        <Clock className="w-10 h-10 mx-auto text-cyan-400"/>
-                        <p className="mt-2 text-gray-400">Response (min)</p>
-                        <span ref={el => counterRefs.current.responseTime = el} className="text-3xl font-bold">0</span>
-                    </div>
-                    <div>
-                        <User className="w-10 h-10 mx-auto text-cyan-400"/>
-                        <p className="mt-2 text-gray-400">Agents Dispatched</p>
-                        <span ref={el => counterRefs.current.agents = el} className="text-3xl font-bold">0</span>
-                    </div>
-                </div>
-                <div className="mt-8 bg-black/20 h-48 rounded-lg flex items-center justify-center relative">
-                    <MapPin className="w-12 h-12 text-red-500 animate-pulse"/>
-                    <p className="absolute bottom-4 left-4 text-gray-400">Live Geolocation Tracking Active...</p>
                 </div>
             </div>
         </div>
