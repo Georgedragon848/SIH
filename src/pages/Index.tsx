@@ -56,6 +56,7 @@ const scenarios = {
 
 // --- MAIN PAGE COMPONENT ---
 const Index = () => {
+  const [loading, setLoading] = useState(true);
   const [simulation, setSimulation] = useState<{ isOpen: boolean; scenario: keyof typeof scenarios | null }>({ isOpen: false, scenario: null });
 
   // --- SMOOTH SCROLL & CURSOR ---
@@ -87,12 +88,16 @@ const Index = () => {
     setSimulation({ isOpen: false, scenario: simulation.scenario });
   };
 
+  if (loading) {
+    return <Preloader onComplete={() => setLoading(false)} />;
+  }
+
   return (
     <>
       <div id="custom-cursor" className="fixed top-0 left-0 w-4 h-4 bg-cyan-400 rounded-full pointer-events-none z-[9999] -translate-x-1/2 -translate-y-1/2 mix-blend-difference"></div>
       <div className="bg-[#0A0A10] text-white font-manrope">
         <AuroraBackground />
-        <HeroGlobe />
+        <HeroSection />
         <BentoGrid onSimulate={openSimulation} />
         <TechDiagrams />
         {simulation.isOpen && simulation.scenario && (
@@ -105,66 +110,35 @@ const Index = () => {
 
 // --- SUB-COMPONENTS (SELF-CONTAINED) ---
 
-const AuroraBackground = () => (
-  <div className="fixed top-0 left-0 w-full h-full overflow-hidden z-[-1] pointer-events-none">
-    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-gradient-radial from-cyan-500/20 via-blue-500/10 to-transparent to-70% animate-[spin_20s_linear_infinite]"></div>
-    <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-gradient-radial from-blue-500/20 to-transparent to-70% animate-[spin_25s_linear_infinite_reverse]"></div>
-  </div>
-);
-
-const HeroGlobe = () => {
-  const mountRef = useRef<HTMLDivElement>(null);
-  const sceneRef = useRef<HTMLDivElement>(null);
+const Preloader = ({ onComplete }: { onComplete: () => void }) => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    if (!mountRef.current || !sceneRef.current) return;
+    if (!canvasRef.current) return;
+    const canvas = canvasRef.current;
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-    camera.position.z = 2.5;
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    camera.position.z = 5;
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    mountRef.current.appendChild(renderer.domElement);
 
-    const sphere = new THREE.Mesh(
-      new THREE.SphereGeometry(1, 64, 64),
-      new THREE.MeshStandardMaterial({ color: 0x00BFFF, wireframe: true })
-    );
-    scene.add(sphere);
-    
-    const light = new THREE.DirectionalLight(0xffffff, 2);
-    light.position.set(5, 3, 5);
-    scene.add(light);
+    const geometry = new THREE.IcosahedronGeometry(1.5, 6);
+    const material = new THREE.PointsMaterial({ size: 0.015, color: 0x00BFFF });
+    const particles = new THREE.Points(geometry, material);
+    scene.add(particles);
 
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.enablePan = false;
-    controls.enableZoom = false;
+    gsap.fromTo(particles.rotation, { y: -Math.PI / 2 }, { y: Math.PI / 2, duration: 4, ease: 'power2.inOut' });
+    gsap.fromTo(particles.scale, { x: 0, y: 0, z: 0 }, { x: 1, y: 1, z: 1, duration: 2.5, ease: 'expo.out' });
+
+    const tl = gsap.timeline({ delay: 3, onComplete });
+    tl.to(particles.scale, { x: 0, y: 0, z: 0, duration: 1.5, ease: 'expo.in' });
+    tl.to(canvas, { opacity: 0, duration: 1 }, "-=1");
 
     const animate = () => {
       requestAnimationFrame(animate);
-      sphere.rotation.y += 0.0005;
-      controls.update();
       renderer.render(scene, camera);
     };
     animate();
-
-    gsap.timeline({
-      scrollTrigger: {
-        trigger: sceneRef.current,
-        start: "top top",
-        end: "bottom top",
-        scrub: true,
-      }
-    }).to(camera.position, { z: 1.5, y: 0.5 });
-
-    gsap.from(".hero-text-line span", {
-        y: 100,
-        opacity: 0,
-        stagger: 0.1,
-        duration: 1,
-        ease: 'expo.out',
-        delay: 0.5
-    });
 
     const handleResize = () => {
         camera.aspect = window.innerWidth / window.innerHeight;
@@ -173,12 +147,33 @@ const HeroGlobe = () => {
     };
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
+  }, [onComplete]);
+
+  return <canvas ref={canvasRef} className="fixed top-0 left-0 w-full h-full z-[10000]" />;
+};
+
+const AuroraBackground = () => (
+  <div className="fixed top-0 left-0 w-full h-full overflow-hidden z-[-1] pointer-events-none">
+    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-gradient-radial from-cyan-500/20 via-blue-500/10 to-transparent to-70% animate-[spin_20s_linear_infinite]"></div>
+    <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-gradient-radial from-blue-500/20 to-transparent to-70% animate-[spin_25s_linear_infinite_reverse]"></div>
+  </div>
+);
+
+const HeroSection = () => {
+  useEffect(() => {
+    gsap.from(".hero-text-line span", {
+        y: 100,
+        opacity: 0,
+        stagger: 0.1,
+        duration: 1,
+        ease: 'expo.out',
+        delay: 0.5
+    });
   }, []);
 
   return (
-    <section ref={sceneRef} className="h-screen relative flex items-center justify-center">
-      <div ref={mountRef} className="absolute top-0 left-0 w-full h-full"></div>
-      <div className="z-10 text-center pointer-events-none">
+    <section className="h-screen relative flex items-center justify-center">
+      <div className="z-10 text-center">
         <h1 className="text-4xl md:text-6xl font-bold tracking-tighter">
           <div className="hero-text-line overflow-hidden"><span className="inline-block">Predictive Safety.</span></div>
           <div className="hero-text-line overflow-hidden"><span className="inline-block">Proactive Response.</span></div>
