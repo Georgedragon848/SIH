@@ -118,7 +118,18 @@ export default {
         "data-stream": {
           '0%': { transform: 'translateY(0)' },
           '100%': { transform: 'translateY(-50%)' },
-        }
+        },
+        "tourist-path": {
+          '0%': { transform: 'translate(10%, 80%) scale(1)' },
+          '25%': { transform: 'translate(30%, 20%) scale(1.1)' },
+          '50%': { transform: 'translate(60%, 55%) scale(1)' },
+          '75%': { transform: 'translate(80%, 30%) scale(1.1)' },
+          '100%': { transform: 'translate(10%, 80%) scale(1)' },
+        },
+        "danger-pulse": {
+          '0%, 100%': { transform: 'scale(1)', opacity: '0.3' },
+          '50%': { transform: 'scale(1.05)', opacity: '0.4' },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -132,6 +143,8 @@ export default {
         "glimmer": "glimmer 3s ease-in-out infinite",
         "biometric-scan": "biometric-scan 2s ease-out infinite",
         "data-stream": "data-stream 20s linear infinite",
+        "tourist-path": "tourist-path 10s ease-in-out infinite",
+        "danger-pulse": "danger-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
       },
     },
   },

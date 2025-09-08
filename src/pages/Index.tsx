@@ -296,12 +296,19 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
             </div>
             <div className="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md flex flex-col justify-center items-center text-center">
                 <h3 className="text-2xl font-bold">Geo-Fencing & Danger Zones</h3>
-                <p className="text-gray-400 mt-2">Alerts for high-risk/restricted areas.</p>
-                <div className="relative w-full h-40 mt-4">
-                    <div className="absolute inset-0 bg-[linear-gradient(to_right,theme(colors.cyan.900/50)_1px,transparent_1px),linear-gradient(to_bottom,theme(colors.cyan.900/50)_1px,transparent_1px)] bg-[size:1rem_1rem] [mask-image:radial-gradient(ellipse_at_center,white,transparent_70%)]"></div>
-                    <div className="absolute top-[20%] left-[30%]"><MapPin className="w-5 h-5 text-cyan-400"/><div className="absolute w-4 h-4 -top-1 -left-1 bg-cyan-400/20 rounded-full animate-pulse"></div></div>
-                    <div className="absolute top-[50%] left-[70%]"><MapPin className="w-5 h-5 text-cyan-400"/><div className="absolute w-4 h-4 -top-1 -left-1 bg-cyan-400/20 rounded-full animate-pulse [animation-delay:0.5s]"></div></div>
-                    <div className="absolute top-[75%] left-[40%]"><AlertTriangle className="w-5 h-5 text-red-500"/><div className="absolute w-4 h-4 -top-1 -left-1 bg-red-500/20 rounded-full animate-ping"></div></div>
+                <p className="text-gray-400 mt-2">Real-time tracking with automated boundary alerts.</p>
+                <div className="relative w-full h-48 mt-4 rounded-lg bg-black/20 border border-white/10 overflow-hidden p-2">
+                    <div className="absolute inset-0 bg-[linear-gradient(to_right,theme(colors.cyan.900/50)_1px,transparent_1px),linear-gradient(to_bottom,theme(colors.cyan.900/50)_1px,transparent_1px)] bg-[size:1rem_1rem] opacity-50"></div>
+                    <div className="absolute inset-2 border-2 border-dashed border-green-500/50 rounded-md">
+                        <span className="absolute top-1 left-2 text-xs text-green-400 font-mono">SAFE ZONE</span>
+                    </div>
+                    <div className="absolute top-[45%] left-[50%] w-1/3 h-1/3 bg-red-500/30 rounded-full animate-danger-pulse">
+                        <div className="absolute inset-0 border border-red-500 rounded-full"></div>
+                    </div>
+                    <span className="absolute top-[55%] left-[58%] text-xs text-red-300 font-mono">DANGER</span>
+                    <div className="absolute w-full h-full animate-tourist-path">
+                        <div className="w-3 h-3 bg-cyan-400 rounded-full shadow-[0_0_8px_2px_theme(colors.cyan.400)]"></div>
+                    </div>
                 </div>
             </div>
             <div className="md:col-span-2 p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md flex flex-col justify-between">
