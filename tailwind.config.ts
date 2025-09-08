@@ -130,6 +130,10 @@ export default {
           '0%, 100%': { transform: 'scale(1)', opacity: '0.3' },
           '50%': { transform: 'scale(1.05)', opacity: '0.4' },
         },
+        "danger-alert": {
+          '0%, 34%, 66%, 100%': { opacity: '0', transform: 'translateY(10px) scale(0.95)' },
+          '35%, 65%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -145,6 +149,7 @@ export default {
         "data-stream": "data-stream 20s linear infinite",
         "tourist-path": "tourist-path 10s ease-in-out infinite",
         "danger-pulse": "danger-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+        "danger-alert": "danger-alert 10s ease-in-out infinite",
       },
     },
   },

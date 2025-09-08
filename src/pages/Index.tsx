@@ -296,7 +296,7 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
             </div>
             <div className="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md flex flex-col justify-center items-center text-center">
                 <h3 className="text-2xl font-bold">Geo-Fencing & Danger Zones</h3>
-                <p className="text-gray-400 mt-2">Real-time tracking with automated boundary alerts.</p>
+                <p className="text-gray-400 mt-2">Alerts when tourists enter high-risk/restricted areas.</p>
                 <div className="relative w-full h-48 mt-4 rounded-lg bg-black/20 border border-white/10 overflow-hidden p-2">
                     <div className="absolute inset-0 bg-[linear-gradient(to_right,theme(colors.cyan.900/50)_1px,transparent_1px),linear-gradient(to_bottom,theme(colors.cyan.900/50)_1px,transparent_1px)] bg-[size:1rem_1rem] opacity-50"></div>
                     <div className="absolute inset-2 border-2 border-dashed border-green-500/50 rounded-md">
@@ -308,6 +308,12 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
                     <span className="absolute top-[55%] left-[58%] text-xs text-red-300 font-mono">DANGER</span>
                     <div className="absolute w-full h-full animate-tourist-path">
                         <div className="w-3 h-3 bg-cyan-400 rounded-full shadow-[0_0_8px_2px_theme(colors.cyan.400)]"></div>
+                    </div>
+                    <div className="absolute bottom-2 left-1/2 -translate-x-1/2 w-5/6 animate-danger-alert">
+                        <div className="bg-red-900/80 border border-red-500/50 rounded-md p-2 text-xs text-center flex items-center justify-center gap-2 backdrop-blur-sm">
+                            <AlertTriangle className="w-4 h-4 text-red-400 flex-shrink-0" />
+                            <p className="font-mono text-red-300">DANGER ZONE BREACH</p>
+                        </div>
                     </div>
                 </div>
             </div>
