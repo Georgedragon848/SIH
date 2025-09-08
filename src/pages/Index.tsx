@@ -223,7 +223,7 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
         <section ref={gridRef} className="max-w-7xl mx-auto p-8 grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="md:col-span-2 p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md flex flex-col justify-between">
                 <h3 className="text-2xl font-bold">Digital Identity</h3>
-                <p className="text-gray-400">Secure blockchain-based tourist ID with KYC & itinerary.</p>
+                <p className="text-gray-400">An unbreakable digital ID on the blockchain, ensuring tamper-proof records for secure identity, KYC, and itinerary management.</p>
                 <div className="mt-4 flex items-center justify-center">
                     <div className="w-48 h-96 bg-gray-800 rounded-3xl p-2 flex items-center justify-center">
                         <div className="w-full h-full bg-[#0D1117] rounded-2xl flex flex-col font-mono overflow-hidden relative border border-white/10">
