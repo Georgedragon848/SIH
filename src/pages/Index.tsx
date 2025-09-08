@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import Lenis from '@studio-freight/lenis';
 import { Share2, User, Shield, MapPin, Cpu, LockKeyhole, X, QrCode, Gauge, AlertTriangle, Siren, Fingerprint } from 'lucide-react';
-import AIAnalysisGrid from '../components/AIAnalysisGrid';
+import AINeuralCore from '../components/AINeuralCore';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -290,7 +290,7 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
                 <h3 className="text-2xl font-bold">AI-Powered Safety</h3>
                 <p className="text-gray-400 mt-2">Neural core analyzing threats in real-time.</p>
                 <div className="relative flex-grow flex items-center justify-center min-h-[160px] my-4">
-                    <AIAnalysisGrid />
+                    <AINeuralCore />
                 </div>
                 <div className="p-2 bg-green-500/10 rounded-lg border border-green-500/20"><div className="flex items-center justify-center gap-2"><Cpu className="w-4 h-4 text-green-400"/><p className="text-sm font-semibold text-green-400">SYSTEM ONLINE</p></div></div>
             </div>
