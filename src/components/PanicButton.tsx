@@ -17,7 +17,6 @@ const PanicButton = () => {
 
   const triggerSOS = () => {
     setState('confirmed');
-    // In a real app, this would dispatch an API call
     console.log('SOS Confirmed!');
     setTimeout(() => setState('idle'), 2000); // Reset after 2s
   };
@@ -36,19 +35,18 @@ const PanicButton = () => {
     setState('idle');
   };
 
-  const handlePressStart = () => {
+  const handlePressStart = (e: React.MouseEvent | React.TouchEvent) => {
+    e.preventDefault();
     if (state !== 'idle') return;
-    // Start a long-press timer
     longPressTimer.current = setTimeout(() => {
-      if (armingTimer.current) clearTimeout(armingTimer.current); // Stop the regular arming timer
+      if (armingTimer.current) clearTimeout(armingTimer.current);
       triggerSOS();
     }, LONG_PRESS_DURATION);
-    // Also start the regular arming process on press down
     startArming();
   };
 
-  const handlePressEnd = () => {
-    // If the button is released before the long-press duration, clear the long-press timer
+  const handlePressEnd = (e: React.MouseEvent | React.TouchEvent) => {
+    e.preventDefault();
     if (longPressTimer.current) {
       clearTimeout(longPressTimer.current);
       longPressTimer.current = null;
@@ -56,7 +54,6 @@ const PanicButton = () => {
   };
 
   useEffect(() => {
-    // Cleanup timers on component unmount
     return () => {
       if (armingTimer.current) clearTimeout(armingTimer.current);
       if (longPressTimer.current) clearTimeout(longPressTimer.current);
@@ -64,33 +61,26 @@ const PanicButton = () => {
   }, []);
 
   return (
-    <div className="relative w-48 h-48 flex flex-col items-center justify-center gap-4">
-      <div className="relative w-32 h-32">
+    <div className="relative w-52 h-52 flex flex-col items-center justify-center">
+      {/* Outer Glow / State Indicator */}
+      <div className={cn(
+        'absolute inset-0 rounded-full transition-all duration-500',
+        {
+          'bg-red-500/10 animate-sos-pulse-idle': state === 'idle',
+          'bg-red-500/30 scale-110': state === 'arming',
+          'bg-green-500/30 scale-110': state === 'confirmed',
+        }
+      )} />
+
+      <div className="relative w-40 h-40">
         {/* Progress Circle */}
         <svg className="absolute inset-0" viewBox="0 0 100 100">
-          <circle
-            className="text-gray-700/50"
-            stroke="currentColor"
-            strokeWidth="5"
-            fill="transparent"
-            r="45"
-            cx="50"
-            cy="50"
-          />
+          <circle className="text-gray-700/50" stroke="currentColor" strokeWidth="5" fill="transparent" r="45" cx="50" cy="50" />
           {state === 'arming' && (
             <circle
               className="text-red-500 origin-center -rotate-90"
-              style={{
-                strokeDasharray: 282.7,
-                animation: `sos-progress ${ARMING_DURATION / 1000}s linear forwards`,
-              }}
-              stroke="currentColor"
-              strokeWidth="5"
-              strokeLinecap="round"
-              fill="transparent"
-              r="45"
-              cx="50"
-              cy="50"
+              style={{ animation: `sos-progress ${ARMING_DURATION / 1000}s linear forwards` }}
+              stroke="currentColor" strokeWidth="5" strokeLinecap="round" fill="transparent" r="45" cx="50" cy="50"
             />
           )}
         </svg>
@@ -104,28 +94,42 @@ const PanicButton = () => {
           disabled={state !== 'idle'}
           aria-label="Activate SOS Panic Button"
           className={cn(
-            'w-full h-full rounded-full flex items-center justify-center transition-all duration-300',
+            'w-full h-full rounded-full flex items-center justify-center transition-all duration-300 relative overflow-hidden',
             'focus:outline-none focus:ring-4 focus:ring-red-500/50',
+            'bg-gradient-to-br from-gray-700 to-gray-900 shadow-2xl',
+            'hover:from-gray-600 active:from-gray-800',
             {
-              'bg-gray-800 hover:bg-gray-700 active:bg-gray-900 shadow-lg': state === 'idle',
-              'bg-red-800 cursor-default': state === 'arming',
-              'bg-green-500 animate-pulse cursor-default': state === 'confirmed',
+              'cursor-pointer': state === 'idle',
+              'cursor-default from-red-800 to-red-900': state === 'arming',
+              'cursor-default from-green-600 to-green-800': state === 'confirmed',
             }
           )}
         >
-          {state === 'idle' && <Siren className="w-12 h-12 text-red-500" />}
-          {state === 'arming' && <Siren className="w-12 h-12 text-white animate-pulse" />}
-          {state === 'confirmed' && <Check className="w-12 h-12 text-white" />}
+          {/* Inner shadow for depth */}
+          <div className="absolute inset-0 rounded-full shadow-[inset_0_4px_10px_rgba(0,0,0,0.5)]" />
+          
+          {/* Ripple effect for confirmed state */}
+          {state === 'confirmed' && <div className="absolute inset-0 rounded-full bg-green-400 animate-ripple" />}
+          
+          {/* Icon */}
+          <div className={cn("relative z-10 transition-transform duration-300", { "scale-110 animate-pulse": state === 'arming' })}>
+            {state === 'idle' && <Siren className="w-16 h-16 text-red-400" />}
+            {state === 'arming' && <Siren className="w-16 h-16 text-white" />}
+            {state === 'confirmed' && <Check className="w-16 h-16 text-white" />}
+          </div>
         </button>
       </div>
 
-      {state === 'arming' && (
-        <Button variant="secondary" onClick={cancelArming} className="absolute bottom-[-2rem]">
-          <X className="mr-2 h-4 w-4" /> Cancel
-        </Button>
-      )}
-      {state === 'idle' && <p className="text-sm text-gray-400 text-center absolute bottom-[-2.5rem]">Tap or long-press to activate SOS</p>}
-      {state === 'confirmed' && <p className="text-sm text-green-400 font-bold absolute bottom-[-2rem]">SOS Activated!</p>}
+      {/* Text and Cancel Button */}
+      <div className="absolute bottom-[-3rem] text-center w-full transition-opacity duration-300">
+        {state === 'arming' && (
+          <Button variant="secondary" onClick={cancelArming}>
+            <X className="mr-2 h-4 w-4" /> Cancel
+          </Button>
+        )}
+        {state === 'idle' && <p className="text-sm text-gray-400">Tap or Long-Press for SOS</p>}
+        {state === 'confirmed' && <p className="text-lg text-green-400 font-bold">SOS Activated</p>}
+      </div>
     </div>
   );
 };

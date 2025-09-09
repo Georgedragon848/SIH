@@ -138,6 +138,14 @@ export default {
           'from': { strokeDashoffset: '282.7' },
           'to': { strokeDashoffset: '0' },
         },
+        "sos-pulse-idle": {
+          '0%, 100%': { transform: 'scale(1)', boxShadow: '0 0 0 0 rgba(239, 68, 68, 0.4)' },
+          '50%': { transform: 'scale(1.05)', boxShadow: '0 0 20px 10px rgba(239, 68, 68, 0)' },
+        },
+        "ripple": {
+            '0%': { transform: 'scale(0.8)', opacity: '1' },
+            '100%': { transform: 'scale(2.0)', opacity: '0' },
+        }
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -154,6 +162,8 @@ export default {
         "tourist-path": "tourist-path 10s ease-in-out infinite",
         "danger-pulse": "danger-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
         "danger-alert": "danger-alert 10s ease-in-out infinite",
+        "sos-pulse-idle": "sos-pulse-idle 3s infinite",
+        "ripple": "ripple 1s ease-out",
       },
     },
   },
