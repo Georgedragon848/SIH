@@ -49,6 +49,7 @@ const scenarios = {
     data: { identity: "Verified", signal: 45, responseTime: 2, agents: 12 },
     events: [
         { time: "00:01", text: "SOS signal received. Manual activation." },
+        { time: "00:02", text: "Live tracking link sent to authorities & emergency contacts." },
         { time: "00:05", text: "Vitals dropping. Heart rate erratic." },
         { time: "00:15", text: "Pinpointing location. Signal weak." },
         { time: "00:45", text: "Location locked. Air ambulance dispatched." },
@@ -460,6 +461,12 @@ const CommandCenterModal = ({ scenario, onClose }: { scenario: typeof scenarios[
                                 <span ref={el => counterRefs.current.agents = el} className="text-3xl font-bold text-cyan-300">0</span>
                                 <p className="text-xs text-gray-500">DISPATCHED</p>
                             </div>
+                        </div>
+                        <div className="bg-black/20 p-4 rounded-lg border border-white/10 mt-auto">
+                            <Button className="w-full bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/30 text-cyan-300">
+                                <Share2 className="mr-2 h-4 w-4" />
+                                Share Live Tracking
+                            </Button>
                         </div>
                     </div>
 
