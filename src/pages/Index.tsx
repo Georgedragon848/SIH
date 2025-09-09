@@ -4,8 +4,11 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import Lenis from '@studio-freight/lenis';
-import { Share2, User, Shield, MapPin, Cpu, LockKeyhole, X, QrCode, Gauge, AlertTriangle, Siren, Fingerprint } from 'lucide-react';
+import { Share2, User, Shield, MapPin, Cpu, LockKeyhole, X, QrCode, Gauge, AlertTriangle, Siren, Fingerprint, LogIn } from 'lucide-react';
 import AINeuralCore from '../components/AINeuralCore';
+import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -184,12 +187,21 @@ const HeroSection = () => {
   return (
     <section ref={sceneRef} className="h-screen relative flex items-center justify-center">
       <div ref={mountRef} className="absolute top-0 left-0 w-full h-full"></div>
-      <div className="z-10 text-center pointer-events-none">
-        <h1 className="text-4xl md:text-6xl font-bold tracking-tighter">
-          <div className="hero-text-line overflow-hidden"><span className="inline-block">Predictive Safety.</span></div>
-          <div className="hero-text-line overflow-hidden"><span className="inline-block">Proactive Response.</span></div>
-          <div className="hero-text-line overflow-hidden"><span className="inline-block text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">Absolute Peace of Mind.</span></div>
-        </h1>
+      <div className="z-10 text-center">
+        <div className="pointer-events-none">
+            <h1 className="text-4xl md:text-6xl font-bold tracking-tighter">
+            <div className="hero-text-line overflow-hidden"><span className="inline-block">Predictive Safety.</span></div>
+            <div className="hero-text-line overflow-hidden"><span className="inline-block">Proactive Response.</span></div>
+            <div className="hero-text-line overflow-hidden"><span className="inline-block text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">Absolute Peace of Mind.</span></div>
+            </h1>
+        </div>
+        <div className="mt-8">
+            <Button asChild size="lg" className="bg-white/10 border border-white/20 hover:bg-white/20 backdrop-blur-md">
+                <Link to="/login">
+                    <LogIn className="mr-2 h-4 w-4" /> Authority Login
+                </Link>
+            </Button>
+        </div>
       </div>
     </section>
   );
