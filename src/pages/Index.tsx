@@ -8,6 +8,7 @@ import { Share2, User, Shield, MapPin, Cpu, LockKeyhole, X, QrCode, Gauge, Alert
 import AINeuralCore from '../components/AINeuralCore';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import PanicButton from '@/components/PanicButton';
 
 
 gsap.registerPlugin(ScrollTrigger);
@@ -330,15 +331,24 @@ const BentoGrid = ({ onSimulate }: { onSimulate: (scenario: keyof typeof scenari
                     </div>
                 </div>
             </div>
-            <div className="md:col-span-2 p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md flex flex-col justify-between">
-                <div>
-                    <h3 className="text-2xl font-bold">Authority Dashboard & SOS</h3>
-                    <p className="text-gray-400 mb-4">Centralized portal with alerts, E-FIR auto-generation & cluster monitoring.</p>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <button onClick={() => onSimulate('trekker')} className="p-4 rounded-lg bg-yellow-500/10 hover:bg-yellow-500/20 transition-colors border border-yellow-500/20 hover:border-yellow-500/50 flex flex-col items-center text-center"><AlertTriangle className="w-6 h-6 mb-2 text-yellow-400"/>Simulate Geo-Fence Breach</button>
-                    <button onClick={() => onSimulate('biker')} className="p-4 rounded-lg bg-orange-500/10 hover:bg-orange-500/20 transition-colors border border-orange-500/20 hover:border-orange-500/50 flex flex-col items-center text-center"><AlertTriangle className="w-6 h-6 mb-2 text-orange-400"/>Simulate Danger Zone Alert</button>
-                    <button onClick={() => onSimulate('medical')} className="p-4 rounded-lg bg-red-500/10 hover:bg-red-500/20 transition-colors border border-red-500/20 hover:border-red-500/50 flex flex-col items-center text-center"><Siren className="w-6 h-6 mb-2 text-red-400"/>Simulate SOS Panic Button</button>
+            <div className="md:col-span-2 p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center h-full">
+                    <div className="flex flex-col items-center justify-center text-center h-full">
+                        <h3 className="text-2xl font-bold mb-2">SOS Panic Button</h3>
+                        <p className="text-gray-400 mb-4 text-sm">
+                            A direct line to safety. Tap or long-press to activate. A 3-second grace period allows for cancellation.
+                        </p>
+                        <PanicButton />
+                    </div>
+                    <div className="flex flex-col justify-center h-full">
+                        <h3 className="text-2xl font-bold">Simulate a Response</h3>
+                        <p className="text-gray-400 mb-4">See how our command center responds to different threat levels.</p>
+                        <div className="grid grid-cols-1 gap-4">
+                            <button onClick={() => onSimulate('trekker')} className="p-4 rounded-lg bg-yellow-500/10 hover:bg-yellow-500/20 transition-colors border border-yellow-500/20 hover:border-yellow-500/50 flex items-center text-left gap-3"><AlertTriangle className="w-6 h-6 text-yellow-400 flex-shrink-0"/><div><p className="font-bold">Geo-Fence Breach</p><p className="text-xs text-gray-400">Moderate Threat</p></div></button>
+                            <button onClick={() => onSimulate('biker')} className="p-4 rounded-lg bg-orange-500/10 hover:bg-orange-500/20 transition-colors border border-orange-500/20 hover:border-orange-500/50 flex items-center text-left gap-3"><AlertTriangle className="w-6 h-6 text-orange-400 flex-shrink-0"/><div><p className="font-bold">Danger Zone Alert</p><p className="text-xs text-gray-400">High Threat</p></div></button>
+                            <button onClick={() => onSimulate('medical')} className="p-4 rounded-lg bg-red-500/10 hover:bg-red-500/20 transition-colors border border-red-500/20 hover:border-red-500/50 flex items-center text-left gap-3"><Siren className="w-6 h-6 text-red-400 flex-shrink-0"/><div><p className="font-bold">SOS Panic Button</p><p className="text-xs text-gray-400">Critical Threat</p></div></button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>

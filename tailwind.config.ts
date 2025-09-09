@@ -134,6 +134,10 @@ export default {
           '0%, 34%, 66%, 100%': { opacity: '0', transform: 'translateY(10px) scale(0.95)' },
           '35%, 65%': { opacity: '1', transform: 'translateY(0) scale(1)' },
         },
+        "sos-progress": {
+          'from': { strokeDashoffset: '282.7' },
+          'to': { strokeDashoffset: '0' },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
